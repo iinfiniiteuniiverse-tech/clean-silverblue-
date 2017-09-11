@@ -1,5 +1,5 @@
 {
-    "ref": "fedora/rawhide/x86_64/workstation",
+    "ref": "fedora/27/x86_64/workstation",
 
     "repos": ["fedora-rawhide"],
 
