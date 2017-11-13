@@ -293,6 +293,7 @@
 		"nss-softokn-freebl",
 		"numad",
 		"opencc",
+		"opensc",
 		"openssh-clients",
 		"openssh-server",
 		"orca",
@@ -305,6 +306,7 @@
 		"passwdqc",
 		"passwdqc-lib",
 		"pciutils",
+		"pcsc-lite",
 		"pinfo",
 		"plymouth",
 		"plymouth-plugin-label",
@@ -431,6 +433,8 @@
 		],
 
     "default_target": "graphical.target",
+
+    "units" : ["pcscd.socket"]
 
     "comment-for-packages": "Keep this in sync with fedora-atomic-host.json from fedora-atomic",
     "packages-aarch64": ["grub2-efi", "ostree-grub2", "efibootmgr", "shim"],
