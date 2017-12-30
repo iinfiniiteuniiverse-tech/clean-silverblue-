@@ -51,11 +51,11 @@ Migrating between OSTree repos
 Enable the 26/27 remotes:
 ```
 ostree remote add --if-not-exists --gpg-import /etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-26-primary fedora-ws-26 https://kojipkgs.fedoraproject.org/compose/ostree/26
-ostree remote add --if-not-exists --gpg-import /etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-27-primary fedora-ws-27 https://kojipkgs.fedoraproject.org/compose/ostree/rawhide
+ostree remote add --if-not-exists --gpg-import /etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-27-primary fedora-ws-27 https://kojipkgs.fedoraproject.org/compose/ostree/27
 ```
 Rebase to rawhide:
 ```
-rpm-ostree rebase fedora-ws-27:fedora/rawhide/x86_64/workstation
+rpm-ostree rebase fedora-ws-27:fedora/27/x86_64/workstation
 ```
  
 Using the system
