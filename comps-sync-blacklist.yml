@@ -43,6 +43,7 @@ blacklist:
     - gnome-calendar
     - gnome-documents
     - gnome-photos
+    - gnome-boxes
   workstation-product:
     # We use rpm-ostree for the host
     - dnf
