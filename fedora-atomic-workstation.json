@@ -11,6 +11,7 @@
         "flatpak",
         "atomic",
         "buildah",
+        "origin-clients",
         "git-core",
         "rpm-ostree",
         "podman",
