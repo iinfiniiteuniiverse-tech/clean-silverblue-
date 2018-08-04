@@ -7,6 +7,3 @@ rojig:
 packages:
   - libqtxdg
   - xdg-desktop-portal-kde
-
-repos:
-  - fedora-29

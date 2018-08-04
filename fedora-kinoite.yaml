@@ -10,6 +10,3 @@ packages:
   - plasma-workspace-wayland
   - xdg-desktop-portal-kde
   - xorg-x11-server-Xwayland
-
-repos:
-  - fedora-29

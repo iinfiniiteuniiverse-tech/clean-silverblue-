@@ -1,5 +1,6 @@
 {
     "00packages-comment": "DO NOT EDIT! This content is generated from comps-sync.py",
+    "include": "fcos/fedora-coreos-base.yaml",
     "packages": [
         "NetworkManager",
         "NetworkManager-bluetooth",
