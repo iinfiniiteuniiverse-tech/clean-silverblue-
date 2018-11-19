@@ -31,6 +31,8 @@ blacklist:
     # Needs to be arch specific
     - powerpc-utils
     - lsvpd
+    # There isn't any syslog daemon in the comp, so including this is pointless
+    - logrotate
   base-x:
     # These are for arm...need to handle arch-specific bits
     - xorg-x11-drv-armsoc
