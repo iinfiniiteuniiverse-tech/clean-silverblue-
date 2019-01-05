@@ -10,6 +10,11 @@ for x in /etc/yum.repos.d/*modular.repo; do
     sed -i -e 's,enabled=[01],enabled=0,' ${x}
 done
 
+# https://github.com/coreos/fedora-coreos-config/pull/18
+# AKA 83f1bab491147e89314cef430161cad31880ec24
+# Fix /home to be /var/home - software wants to canonicalize this.
+sed -i -e 's,^HOME=.*,HOME=/var/home,' /etc/default/useradd
+
 # Work around https://bugzilla.redhat.com/show_bug.cgi?id=1265295
 # Also note the create-new-then-rename dance for rofiles-fuse compat
 if ! grep -q '^Storage=persistent' /etc/systemd/journald.conf; then
