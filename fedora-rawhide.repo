@@ -5,3 +5,5 @@ mirrorlist=https://mirrors.fedoraproject.org/metalink?repo=rawhide&arch=$basearc
 enabled=0
 gpgcheck=0
 metadata_expire=1d
+# Avoid including PackageKit soft dependency
+exclude=PackageKit
