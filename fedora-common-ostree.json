@@ -13,6 +13,7 @@
         "git-core",
         "lvm2",
         "podman",
+        "psmisc",
         "rpm-ostree",
         "skopeo",
         "toolbox",
