@@ -7,6 +7,7 @@ rojig:
 packages:
   - desktop-backgrounds-gnome
   - gnome-shell-extension-background-logo
+  - fedora-workstation-repositories
   - pinentry-gnome3
   # Does it really still make sense to ship Qt by default if we
   # expect people to run apps in containers?
