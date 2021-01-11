@@ -6,6 +6,7 @@ rojig:
   license: MIT
 
 packages:
+  - fedora-release-silverblue
   # Portals for Flatpak
   - xdg-desktop-portal-gtk
 

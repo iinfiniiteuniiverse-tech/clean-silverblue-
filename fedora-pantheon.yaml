@@ -5,6 +5,7 @@ rojig:
   summary: "Fedora Pantheon base image"
   license: MIT
 packages:
+  - fedora-release-silverblue
 
 repos:
   - fedora-rawhide

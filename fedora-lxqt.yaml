@@ -5,6 +5,7 @@ rojig:
   summary: "Fedora LXQt base image"
   license: MIT
 packages:
+  - fedora-release-silverblue
   - libqtxdg
   # Portals for Flatpak
   - xdg-desktop-portal-kde

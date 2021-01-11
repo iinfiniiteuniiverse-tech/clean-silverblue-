@@ -6,7 +6,6 @@ mutate-os-release: "34"
 include: fedora-common-ostree-pkgs.yaml
 
 packages:
-  - fedora-release-silverblue
   - git-core
   - lvm2
   - rpm-ostree
