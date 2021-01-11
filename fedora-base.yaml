@@ -5,6 +5,7 @@ rojig:
   summary: "Fedora base image for alternative DE"
   license: MIT
 packages:
+  - fedora-release-silverblue
   # XWayland support
   - xorg-x11-server-Xwayland
   # Portals for Flatpak

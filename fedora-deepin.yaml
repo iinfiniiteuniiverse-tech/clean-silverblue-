@@ -5,6 +5,7 @@ rojig:
   summary: "Fedora Deepin base image"
   license: MIT
 packages:
+  - fedora-release-silverblue
   # GUI to manage updates & Flatpaks
   - gnome-software
 
