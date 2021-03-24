@@ -119,6 +119,8 @@ exclude_list:
     - mcelog
     - microcode_ctl
     - thermald
+    # We only ship Firefox by default
+    - fedora-chromium-config
   networkmanager-submodules:
     # Let's use the builtin one by default
     - dhcp-client
