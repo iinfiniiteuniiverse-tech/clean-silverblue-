@@ -8,7 +8,6 @@ packages:
   - aajohan-comfortaa-fonts
   - abattis-cantarell-fonts
   - acl
-  - adwaita-qt5
   - alsa-sof-firmware
   - alsa-ucm
   - alsa-utils
@@ -163,10 +162,6 @@ packages:
   - psmisc
   - pt-sans-fonts
   - qemu-guest-agent
-  - qt5-qtbase
-  - qt5-qtbase-gui
-  - qt5-qtdeclarative
-  - qt5-qtxmlpatterns
   - quota
   - realmd
   - rootfiles

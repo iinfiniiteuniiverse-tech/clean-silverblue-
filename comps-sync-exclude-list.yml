@@ -115,7 +115,13 @@ exclude_list:
     - desktop-backgrounds-gnome
     - gnome-shell-extension-background-logo
     - pinentry-gnome3
+    # Silverblue removes all Qt apps (and flatpak has its own Qt)
     - qgnomeplatform
+    - adwaita-qt5
+    - qt5-qtbase
+    - qt5-qtbase-gui
+    - qt5-qtdeclarative
+    - qt5-qtxmlpatterns
     # x86 specific packages. Added back by fedora-common-ostree.yaml
     - mcelog
     - microcode_ctl
