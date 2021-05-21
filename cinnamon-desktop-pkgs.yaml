@@ -1,8 +1,8 @@
 # DO NOT EDIT! This content is generated from comps-sync.py
 include: fedora-common-ostree.yaml
 packages:
-	- NetworkManager-adsl
-	- NetworkManager-bluetooth
+  - NetworkManager-adsl
+  - NetworkManager-bluetooth
   - NetworkManager-iodine-gnome
   - NetworkManager-l2tp-gnome
   - NetworkManager-libreswan-gnome
