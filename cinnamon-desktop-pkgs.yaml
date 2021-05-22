@@ -37,7 +37,6 @@ packages:
   - nemo-image-converter
   - nemo-preview
   - nm-connection-editor
-  - paper-icon-theme
   - pipewire-alsa
   - pipewire-pulseaudio
   - powerline
