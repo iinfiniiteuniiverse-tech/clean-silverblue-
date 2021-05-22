@@ -281,5 +281,9 @@ desktop_exclude_list:
     - transmission
     - firefox
     - gnome-screenshot
+    - file-roller
+    - gucharmap
+    - xed
+    - xreader
     # Not default to cinnamon
     - paper-icon-theme
