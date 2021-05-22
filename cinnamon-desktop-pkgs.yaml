@@ -19,7 +19,6 @@ packages:
   - cinnamon
   - cinnamon-control-center
   - cinnamon-screensaver
-  - dnfdragora-updater
   - eom
   - firefox
   - firewall-config
