@@ -8,6 +8,8 @@ rojig:
 packages:
   # Portals for Flatpak
   - xdg-desktop-portal-gtk
+  # Include GUI to manage updates & Flatpaks
+  - gnome-software
 
 
 repos:
