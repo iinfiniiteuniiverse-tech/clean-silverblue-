@@ -267,3 +267,17 @@ desktop_exclude_list:
     - NetworkManager-wifi
     # Use Silverblue release package for now
     - fedora-release-matecompiz
+  cinnamon-desktop:
+    # Doesnt work with stree
+    - dnfdragora-updater
+    # Redundant image viewer
+    - eom
+    # Available Via Flatpak
+    - gnome-calculator
+    - hexchat
+    - pidgin
+    - shotwell
+    - thunderbird
+    - transmission
+    # Not default to cinnamon
+    - paper-icon-theme
