@@ -19,10 +19,8 @@ packages:
   - cinnamon
   - cinnamon-control-center
   - cinnamon-screensaver
-  - firefox
   - firewall-config
   - gnome-disk-utility
-  - gnome-screenshot
   - gnome-system-monitor
   - gnome-terminal
   - gstreamer1-plugins-ugly-free
@@ -56,4 +54,3 @@ packages:
   - xed
   - xfburn
   - xreader
-

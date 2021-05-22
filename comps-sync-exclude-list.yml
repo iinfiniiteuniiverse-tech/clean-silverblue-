@@ -279,5 +279,7 @@ desktop_exclude_list:
     - shotwell
     - thunderbird
     - transmission
+    - firefox
+    - gnome-screenshot
     # Not default to cinnamon
     - paper-icon-theme
