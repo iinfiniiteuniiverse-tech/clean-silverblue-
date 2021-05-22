@@ -268,7 +268,7 @@ desktop_exclude_list:
     # Use Silverblue release package for now
     - fedora-release-matecompiz
   cinnamon-desktop:
-    # Doesnt work with stree
+    # Doesnt work with ostree
     - dnfdragora-updater
     # Redundant image viewer
     - eom
