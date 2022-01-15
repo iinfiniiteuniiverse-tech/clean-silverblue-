@@ -8,6 +8,7 @@ include: fedora-common-ostree-pkgs.yaml
 packages:
   - git-core
   - lvm2
+  - openssl
   - rpm-ostree
   # Container management
   - buildah
