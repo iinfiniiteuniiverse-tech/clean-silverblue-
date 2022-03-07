@@ -8,6 +8,7 @@ packages:
   - firewall-config
   - glibc-all-langpacks
   - gnome-keyring-pam
+  - imsettings-systemd
   - initial-setup-gui
   - kde-gtk-config
   - kde-partitionmanager
