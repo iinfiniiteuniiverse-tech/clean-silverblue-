@@ -10,6 +10,27 @@ import sys
 import yaml
 import libcomps
 
+from dataclasses import dataclass, field
+
+
+@dataclass
+class DesktopEnvironment:
+    """
+    Represents a desktop environment configuration which could include
+    contents of multiple groups and filter out specified packages.
+    """
+
+    groups: set[str] = field(default_factory=set)
+    exclude_packages: set[str] = field(default_factory=set)
+
+    @classmethod
+    def from_dict(cls, obj: dict):
+        """Create DesktopEnvironment object from deserialized yaml dict"""
+        groups = set(obj.get("groups", []))
+        exclude_packages = set(obj.get("exclude-packages", []))
+        return cls(groups=groups, exclude_packages=exclude_packages)
+
+
 def fatal(msg):
     print(msg, file = sys.stderr)
     sys.exit(1)
@@ -49,7 +70,6 @@ with open('comps-sync-exclude-list.yml', encoding='UTF-8') as f:
     comps_exclude_list = doc['exclude_list']
     comps_include_list = doc['include_list']
     comps_exclude_list_groups = doc['exclude_list_groups']
-    comps_desktop_exclude_list = doc['desktop_exclude_list']
     comps_exclude_list_all = [re.compile(x) for x in doc['exclude_list_all_regexp']]
 
 def is_exclude_listed(pkgname):
@@ -132,18 +152,15 @@ if (n_manifest_new > 0 or n_comps_new > 0) and args.save:
     write_manifest(base_pkgs_path, manifest_packages)
 
 # List of comps groups used for each desktop
-desktops_comps_groups = {
-    "gnome": ["gnome-desktop"],
-    "kde": ["kde-desktop"],
-    "xfce": ["xfce-desktop"],
-    "lxqt": ["lxqt-desktop"],
-    "deepin": ["deepin-desktop"],
-    "pantheon": ["pantheon-desktop"],
-    "mate": ["mate-desktop"]
-}
+with open('comps-sync-desktop-list.yml', encoding='UTF-8') as f:
+    doc = yaml.safe_load(f)
+    desktops_comps_groups = {
+        name: DesktopEnvironment.from_dict(obj)
+        for name, obj in doc.items() if obj is not None
+    }
 
 # Generate treefiles for all desktops
-for desktop, groups in desktops_comps_groups.items():
+for desktop, conf in desktops_comps_groups.items():
     print()
     print("Syncing packages for {}:".format(desktop))
 
@@ -152,16 +169,19 @@ for desktop, groups in desktops_comps_groups.items():
         manifest = yaml.safe_load(f)
     manifest_packages = set(manifest['packages'])
 
+    desktop_exclude_list = conf.exclude_packages
+
     # Filter packages in the comps groups associated with a given desktop using
     # the per group exclude_list comps_group_pkgs = set()
     comps_group_pkgs = set()
-    for group in groups:
+    for group in conf.groups:
+        group_exclude_list = comps_exclude_list.get(group, set())
+        if group_exclude_list is None:
+            group_exclude_list = set()
         for pkg in comps.groups_match(id=group)[0].packages:
             pkgname = pkg.name
-            exclude_list = comps_desktop_exclude_list.get(group, set())
-            if exclude_list is None:
-                exclude_list = set()
-            if pkgname in exclude_list or is_exclude_listed(pkgname):
+            if (pkgname in desktop_exclude_list or pkgname in group_exclude_list
+                    or is_exclude_listed(pkgname)):
                 continue
             comps_group_pkgs.add(pkg.name)
 
