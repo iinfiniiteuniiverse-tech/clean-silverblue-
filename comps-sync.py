@@ -31,6 +31,99 @@ class DesktopEnvironment:
         return cls(groups=groups, exclude_packages=exclude_packages)
 
 
+@dataclass(order=True)
+class Package():
+    name: str
+    type: int = libcomps.PACKAGE_TYPE_DEFAULT
+    # restricts the package to the listed architectures if specified
+    arch: set[str] = field(default_factory=set)
+    # groups that require the package
+    groups: set[str] = field(default_factory=set)
+
+    def __str__(self):
+        arches = ''
+        if len(self.arch) > 0:
+            arches = ', arch: ' + ', '.join(self.arch)
+        groups = ''
+        if len(self.groups) > 0:
+            groups = ', groups: ' + ', '.join(self.groups)
+        return f"{self.name} ({format_pkgtype(self.type)}{groups}{arches})"
+
+
+class Manifest():
+
+    def __init__(self):
+        self.includes = []
+        self.packages = {}
+
+    def add(self, pkgname, type, group=None):
+        # try to update existing list entry
+        if pkg := self.packages.get(pkgname, None):
+            if group is not None:
+                pkg.groups.add(group)
+            if (pkg.type == libcomps.PACKAGE_TYPE_DEFAULT
+                    and type == libcomps.PACKAGE_TYPE_MANDATORY):
+                pkg.type = type
+            return
+
+        groups = set()
+        if group is not None:
+            groups.add(group)
+        self.packages[pkgname] = Package(pkgname,
+                                         type=type,
+                                         arch=get_pkg_arches(pkgname),
+                                         groups=groups)
+
+    def compare(self, other):
+        """Compare two manifests and return lists of added/removed entries"""
+        added = []
+        removed = []
+        all_pkgnames = set(self.packages.keys()) | set(other.packages.keys())
+        for name in all_pkgnames:
+            pkg1 = self.packages.get(name, None)
+            pkg2 = other.packages.get(name, None)
+            if pkg1 is None:
+                removed.append(pkg2)
+            elif pkg2 is None:
+                added.append(pkg1)
+            elif pkg1.arch != pkg2.arch:
+                # package architectures has changed,
+                # treat this as a package list change
+                added.append(pkg1)
+                removed.append(pkg2)
+        return added, removed
+
+    def load(self, stream):
+        """Load from yaml stream or string"""
+        temp = yaml.safe_load(stream) or {}
+        includes = temp.get('include', [])
+        if isinstance(includes, str):
+            includes = set([includes])
+
+        packages = {pkg: set() for pkg in temp.get('packages', [])}
+        for key, values in temp.items():
+            if m := re.match(r'^packages-(\w+)$', key):
+                for pkg in values:
+                    packages.setdefault(pkg, set()).add(m[1])
+
+        self.includes = includes
+        self.packages = {
+            name: Package(name, arch=arch, groups={'manifest'})
+            for name, arch in packages.items()
+        }
+
+    def write(self, stream):
+        # assemble temporary dict matching the treefile structure
+        temp = {'packages': []}
+        for pkg in sorted(self.packages.values()):
+            if len(pkg.arch) > 0:
+                for arch in pkg.arch:
+                    temp.setdefault(f'packages-{arch}', []).append(pkg.name)
+            else:
+                temp['packages'].append(pkg.name)
+        yaml.safe_dump(temp, stream)
+
+
 def fatal(msg):
     print(msg, file = sys.stderr)
     sys.exit(1)
@@ -40,6 +133,10 @@ def format_pkgtype(n):
         return 'default'
     if n == libcomps.PACKAGE_TYPE_MANDATORY:
         return 'mandatory'
+    if n == libcomps.PACKAGE_TYPE_OPTIONAL:
+        return 'optional'
+    if n == libcomps.PACKAGE_TYPE_CONDITIONAL:
+        return 'conditional'
     assert False
 
 
@@ -49,29 +146,12 @@ def get_pkg_arches(pkgname):
         (arch for arch, pkgs in comps_arch_specific_list.items() if pkgname in pkgs))
 
 
-def get_manifest_packages(manifest):
-    manifest_packages = set(manifest['packages'])
-    for key, pkgs in manifest.items():
-        if re.match(r'packages-\w+$', key):
-            manifest_packages.update(pkgs)
-    return manifest_packages
-
-
 def write_manifest(fpath, pkgs, include=None):
     with open(fpath, 'w', encoding='UTF-8') as f:
         f.write("# DO NOT EDIT! This content is generated from comps-sync.py\n")
         if include is not None:
             f.write("include: {}\n".format(include))
-
-        doc = {'packages': []}
-        for pkg in sorted(pkgs):
-            arches = get_pkg_arches(pkg)
-            if len(arches) > 0:
-                for arch in arches:
-                    doc.setdefault(f'packages-{arch}', []).append(pkg)
-            else:
-                doc['packages'].append(pkg)
-        yaml.safe_dump(doc, f)
+        pkgs.write(f)
         print("Wrote {}".format(fpath))
 
 parser = argparse.ArgumentParser()
@@ -83,9 +163,9 @@ args = parser.parse_args()
 print("Syncing packages common to all desktops:")
 
 base_pkgs_path = 'fedora-common-ostree-pkgs.yaml'
+manifest = Manifest()
 with open(base_pkgs_path, encoding='UTF-8') as f:
-    manifest = yaml.safe_load(f)
-manifest_packages = get_manifest_packages(manifest)
+    manifest.load(f)
 
 with open('comps-sync-exclude-list.yml', encoding='UTF-8') as f:
     doc = yaml.safe_load(f)
@@ -112,7 +192,7 @@ comps.fromxml_f(args.src)
 ws_env_name = 'workstation-product-environment'
 ws_ostree_name = 'workstation-ostree-support'
 ws_environ = comps.environments[ws_env_name]
-ws_pkgs = {}
+new_manifest = Manifest()
 for gid in ws_environ.group_ids:
     group = comps.groups_match(id=gid.name)[0]
     if gid.name in comps_exclude_list_groups:
@@ -125,26 +205,20 @@ for gid in ws_environ.group_ids:
             continue
         if pkgname in exclude_list or is_exclude_listed(pkgname):
             continue
-        pkgdata = ws_pkgs.get(pkgname)
-        if pkgdata is None:
-            ws_pkgs[pkgname] = pkgdata = (pkg.type, set([gid.name]))
-        if (pkgdata[0] == libcomps.PACKAGE_TYPE_DEFAULT and
-            pkg.type == libcomps.PACKAGE_TYPE_MANDATORY):
-            ws_pkgs[pkgname] = pkgdata = (pkg.type, pkgdata[1])
-        pkgdata[1].add(gid.name)
+        new_manifest.add(pkgname, type=pkg.type, group=gid.name)
 
 ws_ostree_pkgs = set()
 for pkg in comps.groups_match(id=ws_ostree_name)[0].packages:
     if not is_exclude_listed(pkg.name):
         ws_ostree_pkgs.add(pkg.name)
 
-comps_unknown = set()
-for pkg in manifest_packages:
-    if (pkg not in comps_include_list and
-        pkg not in ws_pkgs and
-        pkg not in ws_ostree_pkgs):
-        comps_unknown.add(pkg)
-
+ws_added, comps_unknown = new_manifest.compare(manifest)
+# deal with the packages that should magically migrate from the old manifest
+# while having no other reason to exist in the freshly generated one
+comps_unknown = [
+    x for x in comps_unknown
+    if x.name not in comps_include_list and x.name not in ws_ostree_pkgs
+]
 # Look for packages in the manifest but not in comps at all
 n_manifest_new = len(comps_unknown)
 if n_manifest_new == 0:
@@ -153,26 +227,20 @@ else:
     print("  - {} packages not in {}:".format(n_manifest_new, ws_env_name))
     for pkg in sorted(comps_unknown):
         print('    {}'.format(pkg))
-        manifest_packages.remove(pkg)
+        del manifest.packages[pkg.name]
 
 # Look for packages in workstation but not in the manifest
-ws_added = {}
-for (pkg,data) in ws_pkgs.items():
-    if pkg not in manifest_packages:
-        ws_added[pkg] = data
-        manifest_packages.add(pkg)
-
 n_comps_new = len(ws_added)
 if n_comps_new == 0:
     print("  - All comps packages are already listed in manifest.")
 else:
     print("  - {} packages not in manifest:".format(n_comps_new))
     for pkg in sorted(ws_added):
-        (req, groups) = ws_added[pkg]
-        print('    {} ({}, groups: {})'.format(pkg, format_pkgtype(req), ', '.join(groups)))
+        print('    {}'.format(pkg))
+        manifest.packages[pkg.name] = pkg
 
 if (n_manifest_new > 0 or n_comps_new > 0) and args.save:
-    write_manifest(base_pkgs_path, manifest_packages)
+    write_manifest(base_pkgs_path, manifest)
 
 # List of comps groups used for each desktop
 with open('comps-sync-desktop-list.yml', encoding='UTF-8') as f:
@@ -188,15 +256,15 @@ for desktop, conf in desktops_comps_groups.items():
     print("Syncing packages for {}:".format(desktop))
 
     manifest_path = '{}-desktop-pkgs.yaml'.format(desktop)
+    manifest = Manifest()
     with open(manifest_path, encoding='UTF-8') as f:
-        manifest = yaml.safe_load(f)
-    manifest_packages = get_manifest_packages(manifest)
+        manifest.load(f)
 
     desktop_exclude_list = conf.exclude_packages
 
     # Filter packages in the comps groups associated with a given desktop using
     # the per group exclude_list comps_group_pkgs = set()
-    comps_group_pkgs = set()
+    new_manifest = Manifest()
     for group in conf.groups:
         group_exclude_list = comps_exclude_list.get(group, set())
         if group_exclude_list is None:
@@ -206,14 +274,10 @@ for desktop, conf in desktops_comps_groups.items():
             if (pkgname in desktop_exclude_list or pkgname in group_exclude_list
                     or is_exclude_listed(pkgname)):
                 continue
-            comps_group_pkgs.add(pkg.name)
+            new_manifest.add(pkg.name, type=pkg.type, group=group)
 
     # Look for packages in the manifest but not in comps group
-    comps_unknown = set()
-    for pkg in manifest_packages:
-        if pkg not in comps_group_pkgs:
-            comps_unknown.add(pkg)
-
+    desktop_pkgs_added, comps_unknown = new_manifest.compare(manifest)
     n_manifest_new = len(comps_unknown)
     if n_manifest_new == 0:
         print("  - All manifest packages are already listed in comps.")
@@ -221,14 +285,8 @@ for desktop, conf in desktops_comps_groups.items():
         print("  - {} packages not in {} comps group:".format(n_manifest_new, desktop))
         for pkg in sorted(comps_unknown):
             print('    {}'.format(pkg))
-            manifest_packages.remove(pkg)
 
     # Look for packages in comps but not in the manifest
-    desktop_pkgs_added = set()
-    for pkg in comps_group_pkgs:
-        if pkg not in manifest_packages:
-            desktop_pkgs_added.add(pkg)
-
     n_comps_new = len(desktop_pkgs_added)
     if n_comps_new == 0:
         print("  - All comps packages are already listed in manifest.")
@@ -236,8 +294,7 @@ for desktop, conf in desktops_comps_groups.items():
         print("  - {} packages not in {} manifest:".format(n_comps_new, desktop))
         for pkg in sorted(desktop_pkgs_added):
             print('    {}'.format(pkg))
-            manifest_packages.add(pkg)
 
     # Update manifest
     if (n_manifest_new > 0 or n_comps_new > 0) and args.save:
-        write_manifest(manifest_path, manifest_packages, include="fedora-common-ostree.yaml")
+        write_manifest(manifest_path, new_manifest, include="fedora-common-ostree.yaml")
