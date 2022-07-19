@@ -50,6 +50,13 @@ class Package():
         return f"{self.name} ({format_pkgtype(self.type)}{groups}{arches})"
 
 
+class Dumper(yaml.SafeDumper):
+    """Workaround for yaml/pyyaml#234 - preserve current indentation style"""
+
+    def increase_indent(self, flow=False, *args, **kwargs):
+        return super().increase_indent(flow=flow, indentless=False)
+
+
 class Manifest():
 
     def __init__(self):
@@ -121,7 +128,7 @@ class Manifest():
                     temp.setdefault(f'packages-{arch}', []).append(pkg.name)
             else:
                 temp['packages'].append(pkg.name)
-        yaml.safe_dump(temp, stream)
+        yaml.dump(temp, stream, Dumper=Dumper)
 
 
 def fatal(msg):
