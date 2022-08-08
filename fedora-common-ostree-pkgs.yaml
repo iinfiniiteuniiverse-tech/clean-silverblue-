@@ -234,3 +234,16 @@ packages:
   - zd1211-firmware
   - zip
   - zram-generator-defaults
+packages-armhfp:
+  - xorg-x11-drv-armada
+packages-x86_64:
+  - hyperv-daemons
+  - mcelog
+  - microcode_ctl
+  - open-vm-tools-desktop
+  - thermald
+  - virtualbox-guest-additions
+  - xorg-x11-drv-intel
+  - xorg-x11-drv-openchrome
+  - xorg-x11-drv-vesa
+  - xorg-x11-drv-vmware

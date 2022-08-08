@@ -57,7 +57,6 @@ packages-aarch64:
   - shim
 packages-armhfp:
   - extlinux-bootloader
-  - xorg-x11-drv-armada
 packages-ppc64:
   - grub2
   - ostree-grub2
@@ -72,16 +71,6 @@ packages-x86_64:
   - efibootmgr
   - shim-ia32
   - shim-x64
-  - microcode_ctl
-  - mcelog
-  - thermald
-  - hyperv-daemons
-  - open-vm-tools-desktop
-  - virtualbox-guest-additions
-  - xorg-x11-drv-intel
-  - xorg-x11-drv-openchrome
-  - xorg-x11-drv-vesa
-  - xorg-x11-drv-vmware
 
 # Make sure the following are not pulled in when Recommended by other packages
 exclude-packages:

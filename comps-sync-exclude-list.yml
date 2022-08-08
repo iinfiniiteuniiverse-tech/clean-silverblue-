@@ -21,6 +21,26 @@ exclude_list_all_regexp:
   - "mozilla-openh264"
   - "openh264"
 
+# Architecture-specific package list.
+# The packages listed here will be added to `packages-{arch}` instead of the
+# default `packages` list.
+# Architecture information is not exposed in libcomps python bindings and is
+# not even always specified. We have to maintain our own list instead.
+arch_specific_list:
+  armhfp:
+    - xorg-x11-drv-armada
+  x86_64:
+    - hyperv-daemons
+    - microcode_ctl
+    - mcelog
+    - open-vm-tools-desktop
+    - thermald
+    - virtualbox-guest-additions
+    - xorg-x11-drv-intel
+    - xorg-x11-drv-openchrome
+    - xorg-x11-drv-vesa
+    - xorg-x11-drv-vmware
+
 # Common exclude list for all ostree desktop versions
 exclude_list:
   core:
@@ -43,20 +63,9 @@ exclude_list:
     - lsvpd
     - s390utils-base
   base-x:
-    # x86 specific packages. Added back by fedora-common-ostree.yaml
-    - xorg-x11-drv-intel
-    - xorg-x11-drv-openchrome
-    - xorg-x11-drv-vesa
-    - xorg-x11-drv-vmware
-    # ARM specific packages
-    - xorg-x11-drv-armada
+    # Unused ARM specific packages
     - xorg-x11-drv-armsoc
     - xorg-x11-drv-omap
-  guest-desktop-agents:
-    # x86 specific packages. Added back by fedora-common-ostree.yaml
-    - hyperv-daemons
-    - open-vm-tools-desktop
-    - virtualbox-guest-additions
   workstation-product:
     # We use rpm-ostree for the host
     - dnf
@@ -116,10 +125,6 @@ exclude_list:
     - gnome-shell-extension-background-logo
     - pinentry-gnome3
     - qgnomeplatform
-    # x86 specific packages. Added back by fedora-common-ostree.yaml
-    - mcelog
-    - microcode_ctl
-    - thermald
   networkmanager-submodules:
     # Let's use the builtin one by default
     - dhcp-client
