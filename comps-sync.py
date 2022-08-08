@@ -42,14 +42,36 @@ def format_pkgtype(n):
         return 'mandatory'
     assert False
 
+
+def get_pkg_arches(pkgname):
+    """lookup package architecture restrictions from arch_specific_list"""
+    return set(
+        (arch for arch, pkgs in comps_arch_specific_list.items() if pkgname in pkgs))
+
+
+def get_manifest_packages(manifest):
+    manifest_packages = set(manifest['packages'])
+    for key, pkgs in manifest.items():
+        if re.match(r'packages-\w+$', key):
+            manifest_packages.update(pkgs)
+    return manifest_packages
+
+
 def write_manifest(fpath, pkgs, include=None):
     with open(fpath, 'w', encoding='UTF-8') as f:
         f.write("# DO NOT EDIT! This content is generated from comps-sync.py\n")
         if include is not None:
             f.write("include: {}\n".format(include))
-        f.write("packages:\n")
+
+        doc = {'packages': []}
         for pkg in sorted(pkgs):
-            f.write("  - {}\n".format(pkg))
+            arches = get_pkg_arches(pkg)
+            if len(arches) > 0:
+                for arch in arches:
+                    doc.setdefault(f'packages-{arch}', []).append(pkg)
+            else:
+                doc['packages'].append(pkg)
+        yaml.safe_dump(doc, f)
         print("Wrote {}".format(fpath))
 
 parser = argparse.ArgumentParser()
@@ -63,12 +85,13 @@ print("Syncing packages common to all desktops:")
 base_pkgs_path = 'fedora-common-ostree-pkgs.yaml'
 with open(base_pkgs_path, encoding='UTF-8') as f:
     manifest = yaml.safe_load(f)
-manifest_packages = set(manifest['packages'])
+manifest_packages = get_manifest_packages(manifest)
 
 with open('comps-sync-exclude-list.yml', encoding='UTF-8') as f:
     doc = yaml.safe_load(f)
     comps_exclude_list = doc['exclude_list']
     comps_include_list = doc['include_list']
+    comps_arch_specific_list = doc.get('arch_specific_list', {})
     comps_exclude_list_groups = doc['exclude_list_groups']
     comps_exclude_list_all = [re.compile(x) for x in doc['exclude_list_all_regexp']]
 
@@ -167,7 +190,7 @@ for desktop, conf in desktops_comps_groups.items():
     manifest_path = '{}-desktop-pkgs.yaml'.format(desktop)
     with open(manifest_path, encoding='UTF-8') as f:
         manifest = yaml.safe_load(f)
-    manifest_packages = set(manifest['packages'])
+    manifest_packages = get_manifest_packages(manifest)
 
     desktop_exclude_list = conf.exclude_packages
 
