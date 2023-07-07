@@ -17,6 +17,7 @@ packages:
   - kcharselect
   - kde-connect
   - kde-gtk-config
+  - kde-inotify-survey
   - kde-partitionmanager
   - kde-print-manager
   - kde-settings-pulseaudio
