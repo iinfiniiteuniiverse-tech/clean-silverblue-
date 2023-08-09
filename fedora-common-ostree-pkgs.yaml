@@ -112,7 +112,7 @@ packages:
   - liberation-mono-fonts
   - liberation-sans-fonts
   - liberation-serif-fonts
-  - libertas-usb8388-firmware
+  - libertas-firmware
   - libglvnd-gles
   - linux-firmware
   - logrotate
@@ -229,3 +229,5 @@ packages:
   - zram-generator-defaults
 packages-x86_64:
   - alsa-sof-firmware
+packages-aarch64:
+  - qcom-firmware
