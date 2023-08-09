@@ -114,7 +114,7 @@ packages:
   - liberation-mono-fonts
   - liberation-sans-fonts
   - liberation-serif-fonts
-  - libertas-usb8388-firmware
+  - libertas-firmware
   - libglvnd-gles
   - linux-firmware
   - logrotate
@@ -242,6 +242,7 @@ packages-x86_64:
 packages-aarch64:
   - hyperv-daemons
   - open-vm-tools-desktop
+  - qcom-firmware
   - xorg-x11-drv-armsoc
 packages-ppc64le:
   - lsvpd
