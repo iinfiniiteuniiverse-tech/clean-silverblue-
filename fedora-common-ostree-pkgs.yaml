@@ -11,6 +11,7 @@ packages:
   - alsa-ucm
   - alsa-utils
   - amd-gpu-firmware
+  - amd-ucode-firmware
   - atheros-firmware
   - atmel-firmware
   - attr
