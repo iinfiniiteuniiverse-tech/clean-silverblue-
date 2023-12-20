@@ -41,7 +41,6 @@ packages:
   - system-config-printer
   - thunar-archive-plugin
   - waybar
-  - wdisplays
   - wev
   - wl-clipboard
   - xdg-desktop-portal-gtk
