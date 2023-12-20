@@ -14,7 +14,9 @@ packages:
   - dunst
   - foot
   - fprintd-pam
+  - gammastep
   - gnome-keyring-pam
+  - gnome-themes-extra
   - grim
   - imv
   - kanshi
@@ -39,6 +41,7 @@ packages:
   - system-config-printer
   - thunar-archive-plugin
   - waybar
+  - wdisplays
   - wev
   - wl-clipboard
   - xdg-desktop-portal-gtk
