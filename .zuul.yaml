@@ -11,7 +11,7 @@
      nodeset:
        nodes:
          - name: container
-           label: zuul-worker-f38
+           label: zuul-worker-f39
 
  - job:
      name: compose-base
