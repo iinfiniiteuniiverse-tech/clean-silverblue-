@@ -136,4 +136,8 @@ postprocess:
     # https://github.com/fedora-silverblue/issue-tracker/issues/532
     ln -snf /usr/libexec/samba/cups_backend_smb /usr/lib/cups/backend/smb
 
+    # Disable updates-testing repos by default
+    # See: https://github.com/fedora-silverblue/issue-tracker/issues/549
+    sed -i "s/enabled=1/enabled=0/" /etc/yum.repos.d/fedora-updates-testing.repo
+
 postprocess-script: "postprocess.sh"
