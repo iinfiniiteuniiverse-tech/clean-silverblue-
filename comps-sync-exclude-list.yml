@@ -6,6 +6,7 @@ exclude_list_groups:
   - gnome-desktop
   - container-management
   - base-x
+  - arm-tools
 
 # Always exclude packages matching those regexp:
 # - PackageKit is spread across various groups
