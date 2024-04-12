@@ -187,6 +187,10 @@ def main():
         if gid.name in comps_exclude_list_groups:
             continue
         groups.append(gid.name)
+    for gid in comps.environments['workstation-product-environment'].option_ids:
+        if gid.name in comps_exclude_list_groups:
+            continue
+        groups.append(gid.name)
 
     # Always include the packages from the workstation-ostree-support group
     groups.append('workstation-ostree-support')
