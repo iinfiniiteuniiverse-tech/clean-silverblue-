@@ -6,6 +6,7 @@ packages:
   - NetworkManager-wifi
   - NetworkManager-wwan
   - acl
+  - adcli
   - alsa-ucm
   - alsa-utils
   - amd-gpu-firmware
@@ -66,6 +67,7 @@ packages:
   - firefox
   - firewalld
   - fpaste
+  - freeipa-client
   - fros-gnome
   - fwupd
   - gamemode
@@ -101,6 +103,8 @@ packages:
   - less
   - libertas-firmware
   - libglvnd-gles
+  - libsss_autofs
+  - libsss_sudo
   - linux-firmware
   - logrotate
   - lrzsz
@@ -118,6 +122,7 @@ packages:
   - ntfsprogs
   - nvidia-gpu-firmware
   - nxpwireless-firmware
+  - oddjob-mkhomedir
   - opensc
   - openssh-clients
   - openssh-server
@@ -152,6 +157,8 @@ packages:
   - rpm-ostree
   - rsync
   - samba-client
+  - samba-common-tools
+  - samba-winbind
   - selinux-policy-targeted
   - setup
   - shadow-utils
@@ -159,8 +166,11 @@ packages:
   - speech-dispatcher
   - spice-vdagent
   - spice-webdavd
+  - sssd-ad
   - sssd-common
+  - sssd-ipa
   - sssd-kcm
+  - sssd-nfs-idmap
   - sudo
   - system-config-printer-udev
   - systemd
