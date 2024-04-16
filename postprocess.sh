@@ -121,6 +121,7 @@ MIN_MAGIC = 3390  # The first magic number supporting PEP 552
 ZERO = bytes((0, 0, 0, 0))
 
 def pyc_set_zero_mtime(pyc_path):
+    print(f"{pyc_path}")
     with open(pyc_path, "r+b") as f:
         w = f.read(4)
         if len(w) < 4:
@@ -136,18 +137,21 @@ def pyc_set_zero_mtime(pyc_path):
 
         if invalidation == ZERO:
             f.write(ZERO)
+            print(f"{pyc_path}: fixing mtime")
             return 1
     return 0
 
 if __name__ == "__main__":
     REGEX = re.compile(r".*/__pycache__/[^/]+\.cpython-.*(\.opt-1|\.opt-2)?\.pyc$")
     count = 0
+    total = 0
 
     for root, dirs, files in os.walk("/usr"):
         for file in files:
             path = os.path.join(root, file)
             if REGEX.match(path):
+                total += 1
                 count += pyc_set_zero_mtime(path)
 
-    print(f"Processed {count} pyc files")
+    print(f"Processed {count} pyc files (total: {total})")
 ' | python
