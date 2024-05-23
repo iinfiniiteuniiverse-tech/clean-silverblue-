@@ -1,4 +1,7 @@
-include: sway-desktop-pkgs.yaml
+include:
+  - sway-desktop-pkgs.yaml
+  - dnf5.yaml
+
 ref: fedora/rawhide/${basearch}/sericea
 rojig:
   name: fedora-sericea

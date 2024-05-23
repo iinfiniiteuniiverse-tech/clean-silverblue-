@@ -1,4 +1,7 @@
-include: deepin-desktop-pkgs.yaml
+include:
+  - deepin-desktop-pkgs.yaml
+  - dnf5.yaml
+
 ref: fedora/rawhide/${basearch}/deepin
 rojig:
   name: fedora-deepin

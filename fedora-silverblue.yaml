@@ -1,4 +1,7 @@
-include: gnome-desktop-pkgs.yaml
+include:
+  - gnome-desktop-pkgs.yaml
+  - dnf5.yaml
+
 ref: fedora/rawhide/${basearch}/silverblue
 rojig:
   name: fedora-silverblue

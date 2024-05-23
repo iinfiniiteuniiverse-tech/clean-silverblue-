@@ -1,4 +1,7 @@
-include: cinnamon-desktop-pkgs.yaml
+include:
+  - cinnamon-desktop-pkgs.yaml
+  - dnf5.yaml
+
 ref: fedora/rawhide/${basearch}/cinnamon
 rojig:
   name: fedora-cinnamon

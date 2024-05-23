@@ -1,4 +1,7 @@
-include: lxqt-desktop-pkgs.yaml
+include:
+  - lxqt-desktop-pkgs.yaml
+  - dnf5.yaml
+
 ref: fedora/rawhide/${basearch}/lazurite
 rojig:
   name: fedora-lxqt

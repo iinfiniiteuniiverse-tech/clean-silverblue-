@@ -1,4 +1,7 @@
-include: mate-desktop-pkgs.yaml
+include:
+  - mate-desktop-pkgs.yaml
+  - dnf5.yaml
+
 ref: fedora/rawhide/${basearch}/mate
 rojig:
   name: fedora-mate
