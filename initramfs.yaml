@@ -5,6 +5,8 @@
 packages:
   # For LiveISO support
   - dracut-live
+  # For initramfs compression
+  - zstd
 
 postprocess:
   - |
@@ -48,4 +50,15 @@ postprocess:
     cat > /usr/lib/dracut/dracut.conf.d/20-atomic-tpm-luks.conf << 'EOF'
     # Add support for systemd-cryptsetup and tpm2-tss LUKS locking
     add_dracutmodules+=" tpm2-tss systemd-pcrphase "
+    EOF
+
+  - |
+    #!/usr/bin/env bash
+    set -xeuo pipefail
+
+    cat > /usr/lib/dracut/dracut.conf.d/20-atomic-zstd.conf << 'EOF'
+    # Compress initrd with zstd.  dracut defaults to -15, but we want the
+    # maximum reasonable compression, so override the command line to use
+    # dracut's defaults along with -19.
+    compress="zstd -19 -q -T0"
     EOF
