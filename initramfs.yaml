@@ -2,6 +2,10 @@
 # See: https://gitlab.com/fedora/bootc/base-images/-/blob/main/tier-0/initramfs.yaml
 # See: https://github.com/coreos/fedora-coreos-config/tree/testing-devel/overlay.d/05core/usr/lib/dracut/dracut.conf.d
 #
+packages:
+  # For LiveISO support
+  - dracut-live
+
 postprocess:
   - |
     #!/usr/bin/env bash
@@ -26,4 +30,13 @@ postprocess:
     # We don't ship `strip` or `eu-strip` today, and even if we did, it doesn't
     # save much space. So let's disable it to avoid the error-looking message.
     do_strip=no
+    EOF
+
+  - |
+    #!/usr/bin/env bash
+    set -xeuo pipefail
+
+    cat > /usr/lib/dracut/dracut.conf.d/20-atomic-liveiso.conf << 'EOF'
+    # Add Live ISO (squashfs image) support
+    add_dracutmodules+=" dmsquash-live "
     EOF
