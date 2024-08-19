@@ -56,6 +56,9 @@ packages:
   # Always include at least full English language support by default
   # https://gitlab.com/fedora/ostree/sig/-/issues/14
   - langpacks-en
+  # Kept for backward compatibility for AppImages
+  # See: https://github.com/fedora-silverblue/issue-tracker/issues/589
+  - fuse
 
 selinux: true
 documentation: true
