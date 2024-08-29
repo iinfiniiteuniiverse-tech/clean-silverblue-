@@ -52,15 +52,10 @@
       # Still run the next step if this one fails
       ignore_errors: true
 
-    - name: Perform dependency resolution for the base variant
-      ansible.builtin.shell:
+    - name: Compose the base variant
+      ansible.builtin.command:
         chdir: "{{ zuul.project.src_dir }}"
-        cmd: "just compose-dry-run base"
-
-    # - name: Compose the base variant
-    #   ansible.builtin.command:
-    #     chdir: "{{ zuul.project.src_dir }}"
-    #     cmd: just compose-legacy base
+        cmd: just compose-legacy base
 
     - name: Check if any previous dependency resolution steps failed
       ansible.builtin.shell:
