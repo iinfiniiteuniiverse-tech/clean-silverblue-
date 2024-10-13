@@ -147,6 +147,9 @@ exclude-packages:
   - qemu-kvm-core
   - qemu-device-display-virtio-gpu
   - qemu-device-display-virtio-vga
+  # Ensure that we do not include any Perl package
+  - perl-interpreter
+  - perl-libs
 
 postprocess:
   - |
