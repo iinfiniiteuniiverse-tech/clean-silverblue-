@@ -8,8 +8,6 @@ container-cmd:
 
 include:
   - fedora-common-ostree-pkgs.yaml
-  # See: https://gitlab.com/fedora/ostree/sig/-/issues/1
-  # - bootupd.yaml
 
 packages:
   # Ensure that we have a kernel. Kernel packages are not in any comps group
@@ -109,6 +107,8 @@ exclude-packages:
   # https://github.com/fedora-silverblue/issue-tracker/issues/517
   - grubby
   - sdubby
+  # Not in f40 https://gitlab.com/fedora/ostree/sig/-/issues/1
+  - bootupd
 
 postprocess:
   - |
