@@ -8,6 +8,7 @@ container-cmd:
 
 include:
   - fedora-common-ostree-pkgs.yaml
+  - composefs.yaml
 
 packages:
   # Ensure that we have a kernel. Kernel packages are not in any comps group
