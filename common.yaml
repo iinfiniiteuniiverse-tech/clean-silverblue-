@@ -108,6 +108,8 @@ documentation: true
 boot-location: modules
 etc-group-members:
   - wheel
+  - dialout
+  - disk
 tmp-is-dir: true
 
 ignore-removed-users:
