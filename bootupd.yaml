@@ -12,6 +12,21 @@ postprocess:
     # Transforms /usr/lib/ostree-boot into a bootupd-compatible update payload
     /usr/bin/bootupctl backend generate-update-metadata
 
+    if [[ "$(uname -m)" == "x86_64" ]]; then
+      if [[ "$(cat "/usr/lib/bootupd/updates/EFI.json" | jq '[.versions[] | select(.name == "shim")] | length')" -lt 1 ]]; then
+        echo "Missing bootupd metadata for shim. Something is wrong. Is shim included?"
+        exit 1
+      else
+        echo "Found shim in bootupd metadata"
+      fi
+      if [[ "$(cat "/usr/lib/bootupd/updates/EFI.json" | jq '[.versions[] | select(.name == "grub2")] | length')" -lt 1 ]]; then
+        echo "Missing bootupd metadata for GRUB2. Something is wrong. Is GRUB2 included?"
+        exit 1
+      else
+        echo "Found GRUB2 in bootupd metadata"
+      fi
+    fi
+
     # Enable migration to a static GRUB config
     install -dm0755 /usr/lib/systemd/system/bootloader-update.service.d
     cat > /usr/lib/systemd/system/bootloader-update.service.d/migrate-static-grub-config.conf << 'EOF'
