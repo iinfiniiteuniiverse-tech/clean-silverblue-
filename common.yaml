@@ -179,6 +179,14 @@ postprocess:
     install -dm0755 /usr/lib/systemd/journald.conf.d/
     echo -e "[Journal]\nStorage=persistent" > /usr/lib/systemd/journald.conf.d/10-persistent.conf
 
+    # Enable --symlinks flag for obexd to allow Bluetooth file receiving
+    # on atomic/immutable systems where /home is a symlink to /var/home.
+    # Without this flag, obexd refuses to follow symlinks for security reasons,
+    # causing "Operation not permitted" errors when receiving files.
+    # See: https://github.com/L0g0ff/KompassOS/issues/61
+    install -dm0755 /usr/lib/systemd/user/obex.service.d/
+    echo -e "[Service]\nExecStart=\nExecStart=/usr/libexec/bluetooth/obexd --symlinks" > /usr/lib/systemd/user/obex.service.d/10-symlinks.conf
+
     # See: https://src.fedoraproject.org/rpms/glibc/pull-request/4
     # Basically that program handles deleting old shared library directories
     # mid-transaction, which never applies to rpm-ostree. This is structured as a
