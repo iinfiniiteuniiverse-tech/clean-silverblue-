@@ -91,7 +91,6 @@ packages:
   - iwlwifi-dvm-firmware
   - iwlwifi-mvm-firmware
   - kbd
-  - kmscon
   - less
   - libertas-firmware
   - libglvnd-gles
