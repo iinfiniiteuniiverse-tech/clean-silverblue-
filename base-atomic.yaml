@@ -20,5 +20,5 @@ exclude-packages:
 
 # Kept in the leaf manifest as they are overwritten by Pungi in composes
 repos:
-  - fedora-44
-  - fedora-44-updates
+  - fedora
+  - updates

@@ -3,17 +3,11 @@
 This is the configuration needed to create
 [rpm-ostree](https://coreos.github.io/rpm-ostree/) based, desktop variants of
 Fedora, also known as
-[Fedora Atomic Desktops](https://fedoraproject.org/atomic-desktops/).
+[Fedora Atomic Desktops](https://fedoraproject.org/atomic-desktops/). See the
+Atomic Desktops project for more information about all of the variants.
 
 This repo is managed by the
 [Fedora Atomic Desktops SIG](https://fedoraproject.org/wiki/SIGs/AtomicDesktops).
-
-The currently official Fedora Atomic Desktop variants are:
-
-- Fedora Silverblue
-- Fedora Kinoite
-- Fedora Sway Atomic
-- Fedora Budgie Atomic
 
 Reach out to the SIG if you are interested in creating and maintaining a new
 Atomic variant.
@@ -28,17 +22,125 @@ In the Fedora infrastructure, composes are made via
 [pungi](https://pagure.io/pungi) with the configuration from:
 
 - for Rawhide and branched composes:
-  [pagure.io/pungi-fedora](https://pagure.io/pungi-fedora)
+  [forge.fedoraproject.org/releng/pungi-fedora](https://forge.fedoraproject.org/releng/pungi-fedora)
 - for stable releases:
-  [pagure.io/fedora-infra](https://pagure.io/fedora-infra/ansible/blob/main/f/roles/bodhi2/backend/templates/pungi.rpm.conf.j2)
+  [forge.fedoraproject.org/infra/ansible](https://forge.fedoraproject.org/infra/ansible/src/branch/main/roles/bodhi2/backend/templates/pungi.rpm.conf.j2)
 
 Installer ISOs are built using [Lorax](https://github.com/weldr/lorax) and
 additional templates:
 [pagure.io/fedora-lorax-templates](https://pagure.io/fedora-lorax-templates).
 
+## Getting started
+
+If you'd like to build an Atomic system image, you'll need to clone this repo and check out the
+release branch you want to work with, then build, publish, and install the image.
+
+Currently, the default image type in Fedora is "ostree", while container images are
+still in development. You can build either type.
+
+All commonly used commands are listed as recipes in the
+[justfile](https://pagure.io/workstation-ostree-config/blob/main/f/justfile) (see
+[Just](https://github.com/casey/just)).
+
+## Clone this repo
+
+```
+# Clone the config
+git clone https://pagure.io/workstation-ostree-config && cd workstation-ostree-config
+
+# Check out a release branch (unless you want a rawhide image)
+git checkout f44
+```
+
+## ostree image
+
+### Build an ostree image
+
+```
+# Build the classic ostree commits (currently the default in Fedora)
+just compose-legacy silverblue
+```
+
+### Publish an ostree image
+
+Serve the ostree repo using an HTTP server. You can use any static
+file server. For example using
+<https://github.com/TheWaWaR/simple-http-server>:
+
+```
+simple-http-server --index --ip 192.168.122.1 --port 8000
+```
+
+### Install the ostree image
+
+On an already installed Silverblue system:
+
+```
+# Pin the currently deployed (and probably working) version
+sudo ostree admin pin 0
+
+# Add an ostree remote
+sudo ostree remote add testremote http://192.168.122.1:8000/repo --no-gpg-verify
+
+# List refs from variant remote
+sudo ostree remote refs testremote
+
+# Switch to your variant
+sudo rpm-ostree rebase testremote:fedora/rawhide/x86_64/silverblue
+
+# Reboot and test!
+```
+
+## Container image
+
+### Build a container image
+
+```
+# Build the new ostree native container (not default yet, still in development)
+just compose-image silverblue
+```
+
+### Publish the container image
+
+Serve the container image using a local insecure container image registry.
+
+```
+# Run a local container image registry
+podman run -d -p 5000:5000 --name local-registry registry:2
+
+# Push the ociarchive to the image registry
+REGISTRY=192.168.122.1:5000 RELEASE_REPO=fedora \
+  just upload-container-local
+
+# Examine the output for the OCI image location, e.g.:
+# 192.168.122.2:5000/fedora/silverblue:rawhide.20260324.0
+```
+
+### Install the container image
+
+On an already installed Silverblue system:
+
+```
+# Pin the currently deployed (and probably working) version
+sudo ostree admin pin 0
+
+sudo tee -a /etc/containers/registries.conf.d/localdev.conf <<EOF
+[[registry]]
+location="192.168.122.1:5000"
+insecure=true
+EOF
+
+# Switch to your variant
+sudo rpm-ostree rebase ostree-unverified-image:registry:192.168.122.1:5000/fedora/silverblue:rawhide.20260324.0
+
+# Reboot and test!
+```
+
+See [URL format for ostree native containers](https://coreos.github.io/rpm-ostree/container/#url-format-for-ostree-native-containers) for details.
+
 ## Compose Methods and Outputs
 
-There are a few different ways Fedora Atomic Desktop images are currently produced.
+There are a few different ways Fedora Atomic Desktop images are currently produced within Fedora's infrastructure.
 
 ### 1. Official Pungi Compose (OSTree Commit)
 
@@ -71,106 +173,6 @@ For testing and development purposes, an unofficial set of OCI images are built 
 
 The goal is to eventually use a similar CI pipeline-centric flow, with signing and historical tags, for the official releases.
 
-## Website
-
-The sources for the
-[Silverblue](https://fedoraproject.org/atomic-desktops/silverblue/),
-[Kinoite](https://fedoraproject.org/atomic-desktops/kinoite/),
-[Sway Atomic](https://fedoraproject.org/atomic-desktops/sway/) and
-[Budgie Atomic](https://fedoraproject.org/atomic-desktops/budgie/) websites are
-in [gitlab.com/fedora/fedora-websites-3.0](https://gitlab.com/fedora/websites-apps/fedora-websites/fedora-websites-3.0).
-
-## Issue trackers
-
-Issues common to all Fedora Atomic Desktops are tracked in
-[gitlab.com/fedora/ostree/sig](https://gitlab.com/fedora/ostree/sig/-/issues).
-
-Desktop specific issues should be filed in their respective issue trackers:
-
-- [Silverblue](https://github.com/fedora-silverblue/issue-tracker/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc)
-    - See also the [Workstation issue tracker](https://pagure.io/fedora-workstation/issues?status=Open&order_key=last_updated&order=desc)
-- [Kinoite](https://pagure.io/fedora-kde/SIG/issues?status=Open&order_key=last_updated&order=desc)
-  ([KDE SIG](https://fedoraproject.org/wiki/SIGs/KDE))
-- [Sway Atomic](https://gitlab.com/fedora/sigs/sway/SIG/-/issues)
-  ([Sway SIG](https://fedoraproject.org/wiki/SIGs/Sway))
-- [Budgie Atomic](https://pagure.io/fedora-budgie/project/issues?status=Open&order_key=last_updated&order=desc)
-  ([Budgie SIG](https://fedoraproject.org/wiki/SIGs/Budgie))
-
-## Documentation
-
-The documentation for Fedora Atomic variants is currently duplicated for each
-variant at [Atomic Desktops](https://docs.fedoraproject.org/en-US/emerging/).
-
-There are plans to unify the documentation:
-[ostree/sig#10](https://gitlab.com/fedora/ostree/sig/-/issues/10)
-
-Documentation sources:
-
-- [Silverblue](https://github.com/fedora-silverblue/silverblue-docs)
-- [Kinoite](https://pagure.io/fedora-kde/kinoite-docs)
-- [Sway Atomic](https://gitlab.com/fedora/sigs/sway/sericea-docs)
-- Budgie Atomic (to be determined)
-
-## Building
-
-All commonly used commands are listed as recipes in the
-[justfile](https://github.com/casey/just) (see
-[Just](https://github.com/casey/just)).
-
-Example to do a local build of Fedora Silverblue:
-
-```
-# Clone the config
-$ git clone https://pagure.io/workstation-ostree-config && cd workstation-ostree-config
-
-# Build the classic ostree commits (currently the default in Fedora)
-$ just compose-legacy variant=silverblue
-
-# Or build the new ostree native container (not default yet, still in development)
-$ just compose-image variant=silverblue
-```
-
-## Testing
-
-Instructions to test the resulting build for classic ostree commits:
-
-- First, serve the ostree repo using an HTTP server. You can use any static
-  file server. For example using
-  <https://github.com/TheWaWaR/simple-http-server>:
-
-```
-simple-http-server --index --ip 192.168.122.1 --port 8000
-```
-
-- Then, on an already installed Silverblue system:
-
-```
-# Add an ostree remote
-sudo ostree remote add testremote http://192.168.122.1:8000/repo --no-gpg-verify
-
-# Pin the currently deployed (and probably working) version
-sudo ostree admin pin 0
-
-# List refs from variant remote
-sudo ostree remote refs testremote
-
-# Switch to your variant
-sudo rpm-ostree rebase testremote:fedora/rawhide/x86_64/silverblue
-
-# Reboot and test!
-```
-
-Instructions to test the resulting build for ostree native containers:
-
-- Push the OCI archive to a container registry
-- Rebase to it:
-
-```
-$ rpm-ostree rebase ostree-unverified-image:registry:<oci image>
-```
-
-See [URL format for ostree native containers](https://coreos.github.io/rpm-ostree/container/#url-format-for-ostree-native-containers) for details.
-
 ## Syncing with Fedora Comps
 
 [Fedora Comps](https://pagure.io/fedora-comps) are "XML files used by various
@@ -197,13 +199,13 @@ https://pagure.io/fedora-comps and a `git` checkout of this repository.
 Using the `comps-sync.py` script, provide the updated input XML file to examine
 the changes as a dry-run:
 
-`$ ./comps-sync.py /path/to/fedora-comps/comps-f44.xml.in`
+`./comps-sync.py /path/to/fedora-comps/comps-f44.xml.in`
 
 Examine the changes and cross-reference them with PRs made to the `fedora-comps`
 repo. When you are satisfied that the changes are accurate and appear safe,
 re-run the script with the `--save` option:
 
-`$ ./comps-sync.py --save /path/to/fedora-comps/comps-f44.xml.in`
+`./comps-sync.py --save /path/to/fedora-comps/comps-f44.xml.in`
 
 Create a pull request with the changes and note any PRs from `fedora-comps`
 in the commit message that are relevant to the changes you have generated.
@@ -218,26 +220,16 @@ Make a PR similar to
 [ansible#1318](https://pagure.io/fedora-infra/ansible/pull-request/1318) in
 [fedora-infra/ansible](https://pagure.io/fedora-infra/ansible).
 
-### On Rawhide / main branch
+### This repo
+
+Use the branch recipe to create the new release branch and update the main
+branch:
 
 ```
-sed -i "s/44/45/g" *.repo comps-sync.py
-sed -i "s/releasever: 44/releasever: 45/" common.yaml
-sed -i --follow-symlinks "s/# - fedora-44/# - fedora-45/" *.yaml
-mv fedora-44.repo fedora-45.repo
-mv fedora-44-updates.repo fedora-45-updates.repo
-sed -i "s/45/46/g" README.md
-sed -i "s/44/45/g" README.md
+just branch
 ```
 
-### On the new branch (f44)
-
-```
-rm fedora-rawhide.repo
-sed -i --follow-symlinks "/- fedora-rawhide/d" *.yaml
-sed -i --follow-symlinks "s/# - fedora-44/- fedora-44/" *.yaml
-sed -i "s/releasever_ref: \"rawhide\"/releasever_ref: \"44\"/" common.yaml
-```
+Push the new changes in both branches.
 
 ## Historical references
 

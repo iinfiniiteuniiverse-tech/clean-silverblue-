@@ -70,6 +70,31 @@ all: validate
 validate:
     ./ci/validate
 
+branch:
+    #!/bin/bash
+    set -euo pipefail
+
+    git checkout main
+
+    default_variant={{default_variant}}
+    version="$(rpm-ostree compose tree --print-only --repo=repo ${default_variant}.yaml | jq -r '."mutate-os-release"')"
+
+    # recipe will exit if branching the repo fails, such as if branch already exists
+    git branch f${version}
+    sed -i "s/${version}/$(( version + 1 ))/g" comps-sync.py README.md
+    sed -i "s/releasever: ${version}/releasever: $(( version + 1 ))/" common.yaml
+    git add comps-sync.py common.yaml README.md
+    git commit -m "Update main branch to $(( version + 1 ))"
+
+    git checkout f${version}
+    sed -i --follow-symlinks "/- fedora-rawhide/d" *.yaml
+    sed -i --follow-symlinks "s/# - fedora/- fedora/" *.yaml
+    sed -i --follow-symlinks "s/# - updates/- updates/" *.yaml
+    sed -i "s/releasever_ref: \"rawhide\"/releasever_ref: \"${version}\"/" common.yaml
+    git add *.yaml
+    git commit -m "Update configs for branch f${version}"
+
+
 # Comps-sync, but without pulling latest
 sync:
     #!/bin/bash
