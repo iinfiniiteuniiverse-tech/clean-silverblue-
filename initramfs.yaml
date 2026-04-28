@@ -35,3 +35,23 @@ postprocess:
     # Add support for systemd-cryptsetup and tpm2-tss LUKS locking
     add_dracutmodules+=" tpm2-tss "
     EOF
+
+  - |
+    #!/usr/bin/env bash
+    set -xeuo pipefail
+
+    cat > /usr/lib/dracut/dracut.conf.d/20-atomic-omit.conf << 'EOF'
+    # FIPS is not supported on Fedora
+    # See: https://fedoraproject.org/wiki/Changes/RemoveFipsModeSetup
+    # See: https://docs.fedoraproject.org/en-US/bootc/fips-crypto-policies/
+    omit_dracutmodules+=" fips fips-crypto-policies "
+    # Do not include support from booting from a LUN SAS devices as this is not
+    # commonly used on laptops and desktops
+    omit_dracutmodules+=" lunmask "
+    # memstrack is for debug and development
+    omit_dracutmodules+=" memstrack "
+    # We don't include kernel module keys in the initrd
+    omit_dracutmodules+=" modsign "
+    # NSS is not included in the initrd
+    omit_dracutmodules+=" nss-softokn "
+    EOF
