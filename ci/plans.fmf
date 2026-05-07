@@ -1,7 +1,5 @@
 discover:
   how: fmf
-execute:
-  how: tmt
 provision:
   how: virtual
   image: fedora-rawhide
@@ -12,3 +10,5 @@ provision:
   memory: 2048
   # in GB
   disk: 30
+execute:
+  how: tmt
