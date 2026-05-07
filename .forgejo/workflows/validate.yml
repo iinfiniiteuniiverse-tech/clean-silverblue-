@@ -18,6 +18,7 @@ jobs:
     steps:
       - name: "Install required packages"
         run: |
+          dnf config-manager setopt fedora-cisco-openh264.enabled=0
           dnf install --assumeyes --refresh --allowerasing \
             --no-docs --setopt=tsflags=nodocs \
             --setopt=install_weak_deps=False \
