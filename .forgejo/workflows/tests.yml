@@ -3,7 +3,9 @@ run-name: >
   Compose test (${{ forgejo.event_name }})
   ${{ forgejo.event_name == 'pull_request' && format('PR#{0}', forgejo.event.number) || '' }}
 
+# Trigger on push for testing
 on:
+  push:
   pull_request_target:
     types: [opened, synchronize, reopened]
 
