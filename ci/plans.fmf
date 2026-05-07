@@ -1,7 +1,8 @@
 discover:
   how: fmf
 provision:
-  how: virtual
+  # how: virtual
+  how: artemis
   image: fedora-rawhide
   user: fedora
   # Can become root
