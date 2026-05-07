@@ -2,3 +2,13 @@ discover:
   how: fmf
 execute:
   how: tmt
+provision:
+  how: virtual
+  image: fedora-rawhide
+  user: fedora
+  # Can become root
+  become: true
+  # in MB
+  memory: 2048
+  # in GB
+  disk: 30
