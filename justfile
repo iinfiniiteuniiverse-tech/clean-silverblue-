@@ -12,10 +12,9 @@ pretty_names := '(
     [kinoite-mobile]="Kinoite"
     [sway-atomic]="Sway Atomic"
     [budgie-atomic]="Budgie Atomic"
-    [xfce-atomic]="XFCE Atomic"
-    [lxqt-atomic]="LXQt Atomic"
-    [base-atomic]="Base Atomic"
     [cosmic-atomic]="COSMIC Atomic"
+    [xfce-atomic]="XFCE Atomic"
+    [base-atomic]="Base Atomic"
 )'
 
 # Define a 'release_ver' shortcut for use in recipes
