@@ -12,10 +12,9 @@ pretty_names := '(
     [kinoite-mobile]="Kinoite"
     [sway-atomic]="Sway Atomic"
     [budgie-atomic]="Budgie Atomic"
-    [xfce-atomic]="XFCE Atomic"
-    [lxqt-atomic]="LXQt Atomic"
-    [base-atomic]="Base Atomic"
     [cosmic-atomic]="COSMIC Atomic"
+    [xfce-atomic]="XFCE Atomic"
+    [base-atomic]="Base Atomic"
 )'
 
 # subset of the map from https://pagure.io/pungi-fedora/blob/main/f/general.conf

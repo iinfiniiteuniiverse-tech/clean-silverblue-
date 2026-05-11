@@ -14,6 +14,7 @@ variants=(
     'budgie-atomic'
     'base-atomic'
     'cosmic-atomic'
+    'xfce-atomic'
 )
 
 branch="$(git rev-parse --abbrev-ref HEAD)"
