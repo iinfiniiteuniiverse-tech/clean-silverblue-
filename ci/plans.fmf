@@ -1,15 +1,4 @@
 discover:
   how: fmf
-provision:
-  # how: virtual
-  how: artemis
-  image: fedora-rawhide
-  user: fedora
-  # Can become root
-  become: true
-  # in MB
-  memory: 2048
-  # in GB
-  disk: 30
 execute:
   how: tmt
