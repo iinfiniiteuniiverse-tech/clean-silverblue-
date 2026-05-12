@@ -1,3 +1,7 @@
+summary: "Verify dependencies and do a base-atomic build"
+
+duration: 30m
+
 require:
   - file
   - git
