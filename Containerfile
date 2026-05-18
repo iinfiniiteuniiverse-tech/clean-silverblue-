@@ -33,13 +33,17 @@ RUN --mount=type=cache,rw,id=atomic-desktop-build-cache,target=/cache \
     --mount=type=secret,id=yumrepos,target=/etc/yum.repos.d/secret.repo \
     /src/build-rootfs --srcdir=/src make-rootfs --target-rootfs /target-rootfs
 
-# Create the OCI archive from the rootfs
-RUN --mount=type=bind,target=/run/src,rw \
-    rpm-ostree experimental compose build-chunked-oci \
-        --bootc --format-version=1 --rootfs /target-rootfs \
-        --output oci-archive:/run/src/out.ociarchive \
-        --label org.opencontainers.image.title="${DESCRIPTION}" \
-        --label org.opencontainers.image.version="${VERSION}"
+# Rechunk rootfs using chunkah
+# - Use more layers (128)
+# - Ignore legacy ostree folders
+FROM quay.io/coreos/chunkah AS chunkah
+RUN --mount=from=builder,src=/target-rootfs,target=/chunkah,ro \
+    --mount=type=bind,target=/run/src,rw \
+        chunkah build \
+            --max-layers 128 \
+            --prune /ostree \
+            --prune /sysroot/ostree \
+            > /run/src/out.ociarchive
 
 # Create the final image from the rechunked oci-archive
 FROM oci-archive:./out.ociarchive
