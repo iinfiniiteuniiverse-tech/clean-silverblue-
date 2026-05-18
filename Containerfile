@@ -1,0 +1,63 @@
+# SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
+# SPDX-License-Identifier: MIT
+#
+# Containerfile to build Fedora Atomic Desktop bootable container images using
+# bootc-base-imagectl
+#
+# Usage:
+#   podman build --security-opt=label=disable --cap-add=all --device /dev/fuse \
+#       --build-arg-file build-args-silverblue.conf -v $PWD:/run/src -t localhost/silverblue .
+#
+# Note: The -v $PWD:/run/src mount is required for the oci-archive output.
+# See https://github.com/containers/buildah/issues/5952
+
+# Overridden by build-args-<variant>.conf
+ARG BUILDER_IMG=overridden
+
+FROM ${BUILDER_IMG} as builder
+
+ARG VARIANT=overridden
+ARG VERSION=overridden
+ARG MUTATE_OS_RELEASE=overridden
+ARG DESCRIPTION=overridden
+
+COPY . /src
+RUN chmod -R a=rX,u+w /src
+
+# Remove any leftover libdnf lockfile from interrupted runs
+RUN --mount=type=cache,rw,id=atomic-desktop-build-cache,target=/cache \
+    rm -rf /cache/cache/*lock*
+
+# Build the rootfs using bootc-base-imagectl
+RUN --mount=type=cache,rw,id=atomic-desktop-build-cache,target=/cache \
+    --mount=type=secret,id=yumrepos,target=/etc/yum.repos.d/secret.repo \
+    /src/build-rootfs --srcdir=/src make-rootfs --target-rootfs /target-rootfs
+
+# Create the OCI archive from the rootfs
+RUN --mount=type=bind,target=/run/src,rw \
+    rpm-ostree experimental compose build-chunked-oci \
+        --bootc --format-version=1 --rootfs /target-rootfs \
+        --output oci-archive:/run/src/out.ociarchive \
+        --label org.opencontainers.image.title="${DESCRIPTION}" \
+        --label org.opencontainers.image.version="${VERSION}"
+
+# Create the final image from the rechunked oci-archive
+FROM oci-archive:./out.ociarchive
+
+ARG VERSION=overridden
+ARG VARIANT=overridden
+ARG DESCRIPTION=overridden
+
+# Cleanup the ociarchive file
+RUN --mount=type=bind,from=builder,target=/var/tmp \
+    --mount=type=bind,target=/run/src,rw \
+    rm -f /run/src/out.ociarchive
+
+LABEL containers.bootc=1 \
+      ostree.bootable=1 \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.title="${DESCRIPTION}" \
+      org.opencontainers.image.description="${DESCRIPTION}"
+
+STOPSIGNAL SIGRTMIN+3
+CMD ["/sbin/init"]

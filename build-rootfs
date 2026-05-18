@@ -1,0 +1,244 @@
+#!/usr/bin/python3
+# SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
+# SPDX-License-Identifier: MIT
+#
+# Build script for Fedora Atomic Desktops bootable container images.
+# Adapted from fedora-coreos-config/build-rootfs for use with bootc-base-imagectl.
+#
+# This script:
+# 1. Parses the treefile manifest to extract packages
+# 2. Handles hermetic builds (Konflux cachi2 repo)
+# 3. Runs bootc-base-imagectl to build the rootfs
+# 4. Runs postprocess scripts from the manifest
+
+import argparse
+import configparser
+import glob
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ARCH = os.uname().machine
+HERMETIC_REPO = '/etc/yum.repos.d/cachi2.repo'
+#IS_HERMETIC = os.path.exists(HERMETIC_REPO)
+IS_HERMETIC = False
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Build a Fedora Atomic Desktop rootfs.')
+    parser.add_argument('--srcdir', default='/src',
+                        help='The source config directory')
+    subparsers = parser.add_subparsers(help='Subcommands', required=True)
+
+    cmd_make_rootfs = subparsers.add_parser('make-rootfs',
+                                            help='Generate a container root filesystem')
+    cmd_make_rootfs.add_argument('--target-rootfs', required=True,
+                                 help='Path to the target rootfs.')
+    cmd_make_rootfs.set_defaults(func=build_rootfs)
+
+    cmd_parse_treefile = subparsers.add_parser('parse-treefile',
+                                               help='Print flattened treefile to stdout')
+    cmd_parse_treefile.set_defaults(func=print_treefile)
+
+    args = parser.parse_args()
+    args.srcdir = os.path.abspath(args.srcdir)
+
+    variables = {
+        'target_rootfs': getattr(args, 'target_rootfs', ''),
+        'srcdir': args.srcdir,
+        'variant': os.getenv('VARIANT'),
+        'version': os.getenv('VERSION'),
+        'mutate_os_release': os.getenv('MUTATE_OS_RELEASE'),
+    }
+
+    args.func(**variables)
+
+
+def print_treefile(variant, version, srcdir, **kwargs):
+    """Print the flattened treefile to stdout."""
+    if not variant or not version or not srcdir:
+        raise Exception("Must set VARIANT and VERSION env vars")
+    manifest_path = os.path.join(srcdir, f'{variant}.yaml')
+    print(json.dumps(get_treefile(manifest_path, version)))
+
+
+def get_treefile(manifest_path, version):
+    """Parse and flatten the treefile using rpm-ostree."""
+    with tempfile.NamedTemporaryFile(suffix='.json', mode='w') as tmp_manifest:
+        json.dump({
+            "releasever": int(version),
+            "include": manifest_path
+        }, tmp_manifest)
+        tmp_manifest.flush()
+        data = subprocess.check_output(['rpm-ostree', 'compose', 'tree',
+                                        '--print-only', tmp_manifest.name])
+    return json.loads(data)
+
+
+def inject_yumrepos(srcdir, enabled_repos):
+    """Inject yum repos, respecting hermetic build mode and enabled_repos list.
+
+    Only repo sections listed in enabled_repos will be enabled. All other
+    sections will be disabled.
+    """
+    # Delete all default repos except cachi2 (hermetic)
+    for repo in glob.glob('/etc/yum.repos.d/*.repo'):
+        if repo == HERMETIC_REPO:
+            continue
+        os.unlink(repo)
+
+    # Inject our repos only if not in hermetic mode
+    if not IS_HERMETIC:
+        for repo_file in glob.glob(f'{srcdir}/*.repo'):
+            # Parse repo file
+            config = configparser.ConfigParser()
+            config.read(repo_file)
+
+            # Only enable sections that are in enabled_repos
+            for section in config.sections():
+                if section in enabled_repos:
+                    config.set(section, 'enabled', '1')
+                    print(f"Enabling repo: {section}", flush=True)
+                else:
+                    config.set(section, 'enabled', '0')
+
+            # Write filtered repo to /etc/yum.repos.d/
+            dest = os.path.join('/etc/yum.repos.d', os.path.basename(repo_file))
+            with open(dest, 'w') as f:
+                config.write(f)
+
+
+def get_bootc_base_imagectl_help():
+    """Get help output from bootc-base-imagectl."""
+    return subprocess.check_output(
+        ['/usr/libexec/bootc-base-imagectl', 'build-rootfs', '-h'],
+        encoding='utf-8'
+    )
+
+
+def repo_arg_supported():
+    """Check if --repo argument is supported."""
+    return '--repo REPO' in get_bootc_base_imagectl_help()
+
+
+def rpm_ostree_has_cachedir_fix():
+    """Check if rpm-ostree has the cachedir fix (>= 2025.9)."""
+    import yaml
+    out = subprocess.check_output(['rpm-ostree', '--version'], encoding='utf-8')
+    data = yaml.safe_load(out)
+    version_str = data['rpm-ostree']['Version']
+    version = [int(c) for c in version_str.split('.')]
+    return version >= [2025, 9]
+
+
+def bwrap(rootfs, args, capture=False):
+    """Run a command in a bwrap container."""
+    cmd = ['bwrap',
+           '--bind', rootfs, '/',
+           '--dev', '/dev',
+           '--proc', '/proc',
+           '--ro-bind', '/sys', '/sys',
+           '--tmpfs', '/tmp',
+           '--tmpfs', '/run',
+           '--share-net',
+           '--die-with-parent',
+           '--chdir', '/'] + args
+    if capture:
+        return subprocess.check_output(cmd, encoding='utf-8')
+    else:
+        subprocess.check_call(cmd)
+
+
+def run_postprocess_scripts(rootfs, manifest):
+    """Run postprocess scripts from the manifest."""
+    for i, script in enumerate(manifest.get('postprocess', [])):
+        name = f'usr/libexec/atomic-desktop-postprocess-{i}'
+        script_path = os.path.join(rootfs, name)
+        with open(script_path, mode='w') as f:
+            os.fchmod(f.fileno(), 0o755)
+            f.write(script)
+        print(f"Running postprocess script {i}", flush=True)
+        bwrap(rootfs, [f'/{name}'])
+        os.unlink(script_path)
+
+
+def run_dracut(rootfs):
+    """Run dracut to generate the initramfs."""
+    print("Running dracut to generate the initramfs", flush=True)
+    kver = bwrap(rootfs, ['ls', '/usr/lib/modules'], capture=True).strip()
+    bwrap(rootfs, ['env', 'DRACUT_NO_XATTR=1',
+                   'dracut', '--verbose', '--force', '--reproducible',
+                   '--no-hostonly', f"/usr/lib/modules/{kver}/initramfs.img", kver])
+
+
+def build_rootfs(target_rootfs, srcdir, variant, version, mutate_os_release):
+    """Build the rootfs using bootc-base-imagectl."""
+    if not target_rootfs or not variant or not version:
+        raise Exception("Must set VARIANT and VERSION env vars")
+
+    if not mutate_os_release:
+        mutate_os_release = version
+
+    manifest_path = os.path.join(srcdir, f'{variant}.yaml')
+    manifest = get_treefile(manifest_path, version)
+
+    # Extract packages from manifest
+    packages = list(manifest.get('packages', []))
+
+    # Handle arch-specific packages
+    arch_packages = manifest.get(f'packages-{ARCH}', [])
+    packages.extend(arch_packages)
+
+    # Get repos from manifest and inject them
+    repos = manifest.get('repos', [])
+    if repos:
+        inject_yumrepos(srcdir, repos)
+
+    # Build args file for bootc-base-imagectl
+    with tempfile.NamedTemporaryFile(mode='w', delete=False) as argsfile:
+        for pkg in packages:
+            argsfile.write(f"--install={pkg}\n")
+
+        # Handle documentation setting
+        if manifest.get('documentation') is False:
+            argsfile.write("--no-docs\n")
+
+        # Handle recommends setting (default is True in rpm-ostree)
+        if manifest.get('recommends', True):
+            argsfile.write("--recommends\n")
+
+        argsfile.flush()
+        argsfile_path = argsfile.name
+
+    try:
+        # Determine cache args
+        cache_arg = []
+        if os.path.isdir('/cache') and rpm_ostree_has_cachedir_fix():
+            cache_arg = ['--cachedir=/cache']
+
+        # Run bootc-base-imagectl
+        print(f"Building rootfs for {variant}...", flush=True)
+        subprocess.check_call([
+            "/usr/libexec/bootc-base-imagectl",
+            "--args-file", argsfile_path,
+            "build-rootfs",
+            "--manifest", "minimal-plus",
+            target_rootfs
+        ] + cache_arg)
+    finally:
+        os.unlink(argsfile_path)
+
+    # Run postprocess scripts from manifest
+    run_postprocess_scripts(target_rootfs, manifest)
+
+    # Generate initramfs
+    run_dracut(target_rootfs)
+
+    print(f"Rootfs build complete: {target_rootfs}", flush=True)
+
+
+if __name__ == '__main__':
+    main()

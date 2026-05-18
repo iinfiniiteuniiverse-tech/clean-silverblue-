@@ -228,6 +228,34 @@ compose-image variant="silverblue":
         "${variant}.yaml" \
         "${variant}.ociarchive"
 
+# Compose a bootable container image using the bootc base image flow
+compose-oci variant="silverblue":
+    #!/bin/bash
+    set -euxo pipefail
+
+    declare -A pretty_names={{pretty_names}}
+    variant={{variant}}
+    variant_pretty=${pretty_names[$variant]-}
+    if [[ -z $variant_pretty ]]; then
+        echo "Unknown variant"
+        exit 1
+    fi
+
+    just validate > /dev/null || (echo "Failed manifest validation" && exit 1)
+
+    version={{release_ver}}
+    echo "Composing ${variant_pretty} ${version}..."
+
+    podman build \
+        --security-opt=label=disable \
+        --cap-add=all \
+        --device /dev/fuse \
+        -v $PWD:/run/src \
+        --build-arg-file "build-args-common.conf" \
+        --build-arg-file "build-args-${variant}.conf" \
+        -t "${variant}:${version}" \
+        .
+
 # Clean up everything
 clean-all:
     just clean-repo
