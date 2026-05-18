@@ -57,11 +57,13 @@ RUN --mount=type=bind,from=builder,target=/var/tmp \
     --mount=type=bind,target=/run/src,rw \
     rm -f /run/src/out.ociarchive
 
-LABEL containers.bootc=1 \
-      ostree.bootable=1 \
-      org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.title="${DESCRIPTION}" \
-      org.opencontainers.image.description="${DESCRIPTION}"
-
+# Setup labels and other metadata
+LABEL containers.bootc=1
+LABEL org.opencontainers.image.title="${DESCRIPTION}"
+LABEL org.opencontainers.image.version="${VERSION}"
+LABEL org.opencontainers.image.description="${DESCRIPTION}"
+LABEL org.opencontainers.image.source="https://forge.fedoraproject.org/atomic-desktops/config"
+LABEL org.opencontainers.image.licenses="MIT"
+ENV container=oci
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]
