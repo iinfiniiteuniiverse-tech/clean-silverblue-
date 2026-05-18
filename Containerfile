@@ -64,6 +64,7 @@ LABEL org.opencontainers.image.version="${VERSION}"
 LABEL org.opencontainers.image.description="${DESCRIPTION}"
 LABEL org.opencontainers.image.source="https://forge.fedoraproject.org/atomic-desktops/config"
 LABEL org.opencontainers.image.licenses="MIT"
+LABEL quay.expires-after="4w"
 ENV container=oci
 STOPSIGNAL SIGRTMIN+3
 CMD ["/sbin/init"]
