@@ -188,6 +188,9 @@ def build_rootfs(target_rootfs, srcdir, variant, version, mutate_os_release):
     # Extract packages from manifest
     packages = list(manifest.get('packages', []))
 
+    # Extract excluded packages from manifest
+    exclude_packages = list(manifest.get('exclude-packages', []))
+
     # Handle arch-specific packages
     arch_packages = manifest.get(f'packages-{ARCH}', [])
     packages.extend(arch_packages)
@@ -201,6 +204,9 @@ def build_rootfs(target_rootfs, srcdir, variant, version, mutate_os_release):
     with tempfile.NamedTemporaryFile(mode='w', delete=False) as argsfile:
         for pkg in packages:
             argsfile.write(f"--install={pkg}\n")
+
+        for pkg in exclude_packages:
+            argsfile.write(f"--exclude={pkg}\n")
 
         # Handle documentation setting
         if manifest.get('documentation') is False:

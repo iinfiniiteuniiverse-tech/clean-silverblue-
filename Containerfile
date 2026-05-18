@@ -28,6 +28,10 @@ RUN chmod -R a=rX,u+w /src
 RUN --mount=type=cache,rw,id=atomic-desktop-build-cache,target=/cache \
     rm -rf /cache/cache/*lock*
 
+# WIP to add support for package excludes
+# See: https://gitlab.com/fedora/bootc/base-images/-/merge_requests/540
+COPY bootc-base-imagectl /usr/libexec/bootc-base-imagectl
+
 # Build the rootfs using bootc-base-imagectl
 RUN --mount=type=cache,rw,id=atomic-desktop-build-cache,target=/cache \
     --mount=type=secret,id=yumrepos,target=/etc/yum.repos.d/secret.repo \
