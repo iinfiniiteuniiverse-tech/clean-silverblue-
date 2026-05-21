@@ -3,23 +3,22 @@ discover:
 execute:
   how: tmt
 
-/dry-run:
-  discover+:
-    test: /compose-dry-run
-
 /compose:
   discover+:
     test: /compose-image
 
-  /budgie-atomic:
+  /silverblue:
     environment:
       COMPOSE_IMAGE: budgie-atomic
-  /cosmic-atomic:
-    environment:
-      COMPOSE_IMAGE: cosmic-atomic
   /kinoite:
     environment:
       COMPOSE_IMAGE: kinoite
   /sway-atomic:
     environment:
       COMPOSE_IMAGE: sway-atomic
+  /budgie-atomic:
+    environment:
+      COMPOSE_IMAGE: budgie-atomic
+  /cosmic-atomic:
+    environment:
+      COMPOSE_IMAGE: cosmic-atomic

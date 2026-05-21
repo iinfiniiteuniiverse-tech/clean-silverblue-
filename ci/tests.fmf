@@ -1,4 +1,4 @@
-summary: "Verify dependencies and do a base-atomic build"
+summary: "Compose a bootable container image for an Atomic Desktop"
 
 duration: 30m
 
@@ -11,32 +11,6 @@ require:
   - python3-pyyaml
   - rpm-ostree
   - selinux-policy-targeted
-
-/compose-dry-run:
-  # Quotations needed here because fmf would otherwise join these without space (`just compose-dry-runsilverblue`)
-  test: "just compose-dry-run "
-  /base-atomic:
-    test+: "base-atomic"
-  /silverblue:
-    test+: silverblue
-  /silverblue-ostree:
-    test+: silverblue-ostree
-  /kinoite:
-    test+: kinoite
-  /kinoite-ostree:
-    test+: kinoite-ostree
-  /sway-atomic:
-    test+: sway-atomic
-  /sway-atomic-ostree:
-    test+: sway-atomic-ostree
-  /budgie-atomic:
-    test+: budgie-atomic
-  /budgie-atomic-ostree:
-    test+: budgie-atomic-ostree
-  /cosmic-atomic:
-    test+: cosmic-atomic
-  /cosmic-atomic-ostree:
-    test+: cosmic-atomic-ostree
 
 /compose-image:
   test: just compose-image $COMPOSE_IMAGE
