@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   testing-farm:
-    runs-on: "docker"
+    runs-on: "docker-slim"
     steps:
       - uses: https://forge.fedoraproject.org/ci/testing-farm@main
         with:
