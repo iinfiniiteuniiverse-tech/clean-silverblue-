@@ -7,9 +7,12 @@ execute:
   discover+:
     test: /compose-image
 
+  /base-atomic:
+    environment:
+      COMPOSE_IMAGE: base-atomic
   /silverblue:
     environment:
-      COMPOSE_IMAGE: budgie-atomic
+      COMPOSE_IMAGE: silverblue
   /kinoite:
     environment:
       COMPOSE_IMAGE: kinoite
