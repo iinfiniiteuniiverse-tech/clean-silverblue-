@@ -23,4 +23,5 @@ jobs:
       - uses: https://forge.fedoraproject.org/ci/testing-farm@main
         with:
           api_key: ${{ secrets.TESTING_FARM_API_TOKEN }}
-          compose: Fedora-Rawhide
+          # compose: "Fedora-Rawhide"
+          compose: "Fedora-44"
