@@ -56,11 +56,6 @@ ARG VERSION=overridden
 ARG VARIANT=overridden
 ARG DESCRIPTION=overridden
 
-# Cleanup the ociarchive file
-RUN --mount=type=bind,from=builder,target=/var/tmp \
-    --mount=type=bind,target=/run/src,rw \
-    rm -f /run/src/out.ociarchive
-
 # Setup labels and other metadata
 LABEL containers.bootc=1
 LABEL org.opencontainers.image.title="${DESCRIPTION}"

@@ -257,6 +257,9 @@ compose-oci variant="silverblue":
         --tag "${variant}:${version}" \
         .
 
+    # Remove temporary oci archive used by chunkah
+    rm -f out.ociarchive
+
 # Clean up everything
 clean-all:
     just clean-repo
