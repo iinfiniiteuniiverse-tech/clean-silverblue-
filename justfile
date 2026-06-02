@@ -247,13 +247,14 @@ compose-oci variant="silverblue":
     echo "Composing ${variant_pretty} ${version}..."
 
     podman build \
-        --security-opt=label=disable \
         --cap-add=all \
         --device /dev/fuse \
-        -v $PWD:/run/src \
+        --skip-unused-stages=false \
+        --volume "${PWD}":/run/src \
+        --security-opt=label=disable \
         --build-arg-file "build-args-common.conf" \
         --build-arg-file "build-args-${variant}.conf" \
-        -t "${variant}:${version}" \
+        --tag "${variant}:${version}" \
         .
 
 # Clean up everything
