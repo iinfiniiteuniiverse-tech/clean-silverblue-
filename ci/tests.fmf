@@ -12,5 +12,8 @@ require:
   - rpm-ostree
   - selinux-policy-targeted
 
+/compose-image:
+  test: just compose-image $COMPOSE_IMAGE
+
 /compose-oci:
   test: just compose-oci $COMPOSE_IMAGE

@@ -5,7 +5,9 @@ execute:
 
 /compose:
   discover+:
-    test: /compose-oci
+    test:
+      - /compose-image
+      - /compose-oci
 
   /base-atomic:
     environment:
