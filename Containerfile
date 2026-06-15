@@ -45,12 +45,13 @@ RUN --mount=from=builder,src=/target-rootfs,target=/chunkah,ro \
     --mount=type=bind,target=/run/src,rw \
         chunkah build \
             --max-layers 128 \
-            --prune /ostree \
-            --prune /sysroot/ostree \
-            > /run/src/out.ociarchive
+            --prune /sysroot/ \
+            --label ostree.commit- \
+            --label ostree.final-diffid- \
+            --output oci:/run/src/out
 
-# Create the final image from the rechunked oci-archive
-FROM oci-archive:./out.ociarchive
+# Create the final image from the rechunked oci output
+FROM oci:out
 
 ARG VERSION=overridden
 ARG VARIANT=overridden
