@@ -1,6 +1,6 @@
 summary: "Compose a bootable container image for an Atomic Desktop"
 
-duration: 30m
+duration: 60m
 
 require:
   - file
