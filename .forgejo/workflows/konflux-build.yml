@@ -62,4 +62,4 @@ jobs:
           FORGEJO_PR_NUMBER: ${{ github.event.pull_request.number }}
           OUTPUT_IMAGE: quay.io/konflux-fedora/atomic-tenant/fedora-${{ matrix.variant }}-jcapitao-test
           VARIANT: ${{ matrix.variant }}
-        run: ./trigger-build.sh
+        run: ci/trigger-konflux-build.sh
