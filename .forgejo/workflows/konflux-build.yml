@@ -28,28 +28,18 @@ jobs:
           dnf clean all
               #curl tar \
 
-          ## Install oc CLI
-          ## TODO: Temporary workaround for aarch64 runner, long term we run on x86_64
-          #ARCH=$(uname -m)
-          #case "${ARCH}" in
-          #  x86_64)  OC_ARCH="linux" ;;
-          #  aarch64) OC_ARCH="linux-arm64" ;;
-          #  *)       echo "Unsupported architecture: ${ARCH}"; exit 1 ;;
-          #esac
-          #curl -sL "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-${OC_ARCH}.tar.gz" \
-          #  | tar -xzf - -C /usr/local/bin oc kubectl
-          #chmod +x /usr/local/bin/oc /usr/local/bin/kubectl
-
-          ## Install tkn CLI
-          ## TODO: Temporary workaround for aarch64 runner, long term we run on x86_64
-          #case "${ARCH}" in
-          #  x86_64)  TKN_ARCH="Linux_x86_64" ;;
-          #  aarch64) TKN_ARCH="Linux_aarch64" ;;
-          #  *)       echo "Unsupported architecture: ${ARCH}"; exit 1 ;;
-          #esac
-          #curl -sL "https://github.com/tektoncd/cli/releases/download/v0.40.0/tkn_0.40.0_${TKN_ARCH}.tar.gz" \
-          #  | tar -xzf - -C /usr/local/bin tkn
-          #chmod +x /usr/local/bin/tkn
+          ## Install tkn
+          ## TODO: fix the untar https://github.com/redhat-actions/openshift-tools-installer/
+          # tar 'cannot change ownership to uid 301071, gid 301071: Invalid argument'
+          ARCH=$(uname -m)
+          case "${ARCH}" in
+            x86_64)  TKN_ARCH="Linux_x86_64" ;;
+            aarch64) TKN_ARCH="Linux_aarch64" ;;
+            *)       echo "Unsupported architecture: ${ARCH}"; exit 1 ;;
+          esac
+          curl -sL "https://github.com/tektoncd/cli/releases/download/v0.40.0/tkn_0.40.0_${TKN_ARCH}.tar.gz" \
+            | tar -xzf - -C /usr/local/bin tkn
+          chmod +x /usr/local/bin/tkn
 
       - uses: actions/checkout@v4
 
@@ -57,7 +47,6 @@ jobs:
         uses: https://github.com/redhat-actions/openshift-tools-installer@v1
         with:
           oc: "latest"
-          tkn: "0.37.0"
 
       - name: Trigger Konflux build
         env:
