@@ -1,0 +1,53 @@
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  annotations:
+    build.appstudio.openshift.io/repo: "${GIT_URL}?rev=${FORGEJO_SHA}"
+    build.appstudio.redhat.com/cancel-in-progress: "true"
+    build.appstudio.redhat.com/commit_sha: "${FORGEJO_SHA}"
+    build.appstudio.redhat.com/pull_request_number: "${FORGEJO_PR_NUMBER}"
+    build.appstudio.redhat.com/target_branch: "${TARGET_BRANCH}"
+  generateName: "${KONFLUX_COMPONENT}-on-pr-"
+  namespace: "${KONFLUX_NAMESPACE}"
+  labels:
+    appstudio.openshift.io/application: "${KONFLUX_APPLICATION}"
+    appstudio.openshift.io/component: "${KONFLUX_COMPONENT}"
+spec:
+  params:
+  - name: git-url
+    value: "${GIT_URL}"
+  - name: revision
+    value: "${FORGEJO_SHA}"
+  - name: build-platforms
+    value:
+    - linux/amd64
+    - linux/arm64
+  - name: dockerfile
+    value: Containerfile
+  - name: path-context
+    value: .
+  - name: privileged-nested
+    value: true
+  - name: build-args-file
+    value: build-args-${VARIANT}.conf
+  - name: image-expires-after
+    value: 5d
+  - name: output-image
+    value: ${OUTPUT_IMAGE}:on-pr-${FORGEJO_SHA}
+  - name: workingdir-mount
+    value: /run/src
+  - name: skip-unused-stages
+    value: false
+  pipelineRef:
+    params:
+    - name: bundle
+      value: quay.io/bootc-devel/tekton-catalog/pipeline-buildah-build-bootc-multi-platform-oci-ta@sha256:77b64ca7491d879828123a061521b136cd8229139f7f9bf6268533827db09623
+    - name: name
+      value: buildah-build-bootc-multi-platform-oci-ta
+    - name: kind
+      value: pipeline
+    resolver: bundles
+  timeouts:
+    pipeline: 6h
+  taskRunTemplate:
+    serviceAccountName: $KONFLUX_SERVICE_ACCOUNT

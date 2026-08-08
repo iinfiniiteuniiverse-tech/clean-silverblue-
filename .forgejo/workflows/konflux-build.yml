@@ -1,0 +1,73 @@
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  konflux-build:
+    runs-on: aarch64-privileged
+    container:
+      image: quay.io/containers/podman:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - silverblue
+          #- kinoite
+          #- sway-atomic
+    steps:
+      - name: Install tools
+        run: |
+          set -xeuo pipefail
+          dnf --refresh install --assumeyes --allowerasing \
+            --no-allow-downgrade --no-docs --setopt=tsflags=nodocs \
+            --setopt=install_weak_deps=False --best \
+              gettext-envsubst curl tar nodejs24 yq
+          dnf clean all
+
+          # Install oc CLI
+          # TODO: Temporary workaround for aarch64 runner, long term we run on x86_64
+          ARCH=$(uname -m)
+          case "${ARCH}" in
+            x86_64)  OC_ARCH="linux" ;;
+            aarch64) OC_ARCH="linux-arm64" ;;
+            *)       echo "Unsupported architecture: ${ARCH}"; exit 1 ;;
+          esac
+          curl -sL "https://mirror.openshift.com/pub/openshift-v4/clients/ocp/stable/openshift-client-${OC_ARCH}.tar.gz" \
+            | tar -xzf - -C /usr/local/bin oc kubectl
+          chmod +x /usr/local/bin/oc /usr/local/bin/kubectl
+
+          # Install tkn CLI
+          # TODO: Temporary workaround for aarch64 runner, long term we run on x86_64
+          case "${ARCH}" in
+            x86_64)  TKN_ARCH="Linux_x86_64" ;;
+            aarch64) TKN_ARCH="Linux_aarch64" ;;
+            *)       echo "Unsupported architecture: ${ARCH}"; exit 1 ;;
+          esac
+          curl -sL "https://github.com/tektoncd/cli/releases/download/v0.40.0/tkn_0.40.0_${TKN_ARCH}.tar.gz" \
+            | tar -xzf - -C /usr/local/bin tkn
+          chmod +x /usr/local/bin/tkn
+
+      - uses: actions/checkout@v4
+
+      # - name: Install OpenShift CLI (oc)
+      #   uses: https://github.com/redhat-actions/openshift-tools-installer@v1
+      #   with:
+      #     oc: "4.19"
+
+      - name: Trigger Konflux build
+        env:
+          KONFLUX_API_SERVER: https://api.kflux-fedora-01.84db.p1.openshiftapps.com:6443
+          KONFLUX_TOKEN: ${{ secrets.KONFLUX_TOKEN }}
+          KONFLUX_NAMESPACE: atomic-tenant
+          KONFLUX_SERVICE_ACCOUNT: konflux-bot-0
+          KONFLUX_APPLICATION: fedora-${{ matrix.variant }}-jcapitao-test
+          KONFLUX_COMPONENT: fedora-${{ matrix.variant }}-jcapitao-test
+          GIT_URL: ${{ github.server_url }}/${{ github.repository }}
+          TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
+          FORGEJO_SHA: ${{ github.sha }}
+          FORGEJO_PR_NUMBER: ${{ github.event.pull_request.number }}
+          OUTPUT_IMAGE: quay.io/konflux-fedora/atomic-tenant/fedora-${{ matrix.variant }}-jcapitao-test
+          VARIANT: ${{ matrix.variant }}
+        run: ./trigger-build.sh
