@@ -1,0 +1,121 @@
+name: "Konflux build"
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  render-pipeline-templates:
+    runs-on: docker
+    outputs:
+      containerfile_exists: ${{ steps.check-containerfile.outputs.exists }}
+    container:
+      image: "quay.io/fedora/fedora:44"
+    steps:
+      - name: Install tools
+        run: |
+          set -xeuo pipefail
+          dnf --refresh install --assumeyes --allowerasing \
+            --no-allow-downgrade --no-docs --setopt=tsflags=nodocs \
+            --setopt=install_weak_deps=False --best \
+              gettext-envsubst \
+              just \
+              nodejs \
+              yq
+          dnf clean all
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      # TODO: Remove this step once Konflux is fully integrated
+      #       after the merge of https://forge.fedoraproject.org/atomic-desktops/config/pulls/764
+      - name: Check for Containerfile
+        id: check-containerfile
+        run: |
+          if [ -f "Containerfile" ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Render PipelineRun templates
+        if: steps.check-containerfile.outputs.exists == 'true'
+        env:
+          KONFLUX_NAMESPACE: atomic-tenant
+          GIT_URL: ${{ github.server_url }}/${{ github.repository }}
+          TARGET_BRANCH: ${{ github.event.pull_request.base.ref || github.ref_name }}
+          FORGEJO_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          FORGEJO_PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: ./ci/konflux/render-templates.sh
+
+      - name: Upload rendered templates
+        if: steps.check-containerfile.outputs.exists == 'true'
+        uses: https://code.forgejo.org/actions/upload-artifact@v3
+        with:
+          name: rendered-templates
+          path: rendered-templates/
+
+  trigger-and-follow-konflux-build:
+    needs: [render-pipeline-templates]
+    if: needs.render-pipeline-templates.outputs.containerfile_exists == 'true'
+    runs-on: docker
+    container:
+      image: "quay.io/fedora/fedora:44"
+    strategy:
+      fail-fast: false
+      matrix:
+        # We manually enable the Konflux building for the variants below
+        variant:
+          - silverblue
+    steps:
+      - name: Install CLI tools
+        run: |
+          set -xeuo pipefail
+          dnf --refresh install --assumeyes --allowerasing \
+            --no-allow-downgrade --no-docs --setopt=tsflags=nodocs \
+            --setopt=install_weak_deps=False --best \
+              curl \
+              nodejs \
+              tar \
+              yq
+          dnf clean all
+
+          ARCH=$(uname -m)
+          case "${ARCH}" in
+            x86_64)  OC_ARCH="linux"; TKN_ARCH="Linux_x86_64" ;;
+            aarch64) OC_ARCH="linux-arm64"; TKN_ARCH="Linux_aarch64" ;;
+            *)       echo "Unsupported architecture: ${ARCH}"; exit 1 ;;
+          esac
+
+          curl -sL "https://github.com/tektoncd/cli/releases/download/v0.46.0/tkn_0.46.0_${TKN_ARCH}.tar.gz" \
+            | tar -xzf - -C /usr/local/bin tkn
+          chmod +x /usr/local/bin/tkn
+
+      - name: Install OpenShift CLI (oc)
+        uses: https://github.com/redhat-actions/openshift-tools-installer@v1
+        with:
+          oc: "latest"
+
+      # SECURITY NOTE: This checkout uses the base branch code (main), NOT the PR code.
+      # This is intentional - only trigger-build.sh is executed here,
+      # which has access to KONFLUX_TOKEN.
+      #
+      # REVIEWER WARNING: Any modifications to trigger-build.sh must be
+      # carefully reviewed as this script runs with access to secrets.
+      - uses: actions/checkout@v4
+
+      - name: Download rendered templates
+        uses: https://code.forgejo.org/actions/download-artifact@v3
+        with:
+          name: rendered-templates
+          path: rendered-templates/
+
+      - name: Trigger and follow the Konflux build
+        env:
+          KONFLUX_API_SERVER: https://api.kflux-fedora-01.84db.p1.openshiftapps.com:6443
+          KONFLUX_TOKEN: ${{ secrets.KONFLUX_TOKEN }}
+          KONFLUX_NAMESPACE: atomic-tenant
+          PIPELINERUN_FILE: rendered-templates/${{ matrix.variant }}.yaml
+        run: ./ci/konflux/trigger-build.sh
