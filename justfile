@@ -20,6 +20,12 @@ pretty_names := '(
     [cosmic-atomic]="COSMIC Atomic"
 )'
 
+# List all available variants
+list-variants:
+    #!/usr/bin/env bash
+    declare -A pretty_names={{pretty_names}}
+    echo "${!pretty_names[@]}"
+
 # Define a 'release_ver' shortcut for use in recipes
 release_ver := '''
 "$(rpm-ostree compose tree --print-only "silverblue.yaml" | jq -r '."mutate-os-release"')"
