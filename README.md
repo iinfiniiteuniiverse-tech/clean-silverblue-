@@ -52,7 +52,7 @@ All commonly used commands are listed as recipes in the
 git clone https://pagure.io/workstation-ostree-config && cd workstation-ostree-config
 
 # Check out a release branch (unless you want a rawhide image)
-git checkout f45
+git checkout f46
 ```
 
 ## ostree image
@@ -203,13 +203,13 @@ https://forge.fedoraproject.org/releng/fedora-comps and a `git` checkout of this
 Using the `comps-sync.py` script, provide the updated input XML file to examine
 the changes as a dry-run:
 
-`./comps-sync.py /path/to/fedora-comps/comps-f45.xml.in`
+`./comps-sync.py /path/to/fedora-comps/comps-f46.xml.in`
 
 Examine the changes and cross-reference them with PRs made to the `fedora-comps`
 repo. When you are satisfied that the changes are accurate and appear safe,
 re-run the script with the `--save` option:
 
-`./comps-sync.py --save /path/to/fedora-comps/comps-f45.xml.in`
+`./comps-sync.py --save /path/to/fedora-comps/comps-f46.xml.in`
 
 Create a pull request with the changes and note any PRs from `fedora-comps`
 in the commit message that are relevant to the changes you have generated.

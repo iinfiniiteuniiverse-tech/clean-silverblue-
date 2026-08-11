@@ -1,5 +1,5 @@
 edition: "2024"
-releasever: 45
+releasever: 46
 automatic-version-prefix: "${releasever}.<date:%Y%m%d>"
 mutate-os-release: "${releasever}"
 
