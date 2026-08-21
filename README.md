@@ -31,7 +31,7 @@ Starting with Fedora 45, installer ISOs are built using
 
 For Fedora 44 and earlier, installer ISOs are built using
 [Lorax](https://github.com/weldr/lorax) and additional templates:
-[pagure.io/fedora-lorax-templates](https://pagure.io/fedora-lorax-templates).
+[ostree-lorax-templates](https://forge.fedoraproject.org/atomic-desktops/ostree-lorax-templates).
 
 ## Getting started
 
@@ -42,14 +42,14 @@ Currently, the default image type in Fedora is "ostree", while container images 
 still in development. You can build either type.
 
 All commonly used commands are listed as recipes in the
-[justfile](https://pagure.io/workstation-ostree-config/blob/main/f/justfile) (see
+[justfile](https://forge.fedoraproject.org/atomic-desktops/config/src/branch/main/justfile) (see
 [Just](https://github.com/casey/just)).
 
 ## Clone this repo
 
 ```
 # Clone the config
-git clone https://pagure.io/workstation-ostree-config && cd workstation-ostree-config
+git clone https://forge.fedoraproject.org/atomic-desktops/config.git atomic-desktops-config && cd atomic-desktops-config
 
 # Check out a release branch (unless you want a rawhide image)
 git checkout f46
@@ -149,7 +149,7 @@ There are a few different ways Fedora Atomic Desktop images are currently produc
 
 This is the traditional method for creating the official Fedora Atomic Desktops.
 
-- **Source Repository**: `workstation-ostree-config` (this repository)
+- **Source Repository**: `atomic-desktops/config` (this repository)
 - **Compose Tool**: Fedora's official [Pungi](https://forge.fedoraproject.org/pungi/pungi) composer.
 - **Output Type**: A classic OSTree commit.
 - **Details**: This is the standard, officially supported output that is used to deliver updates to users.
@@ -158,7 +158,7 @@ This is the traditional method for creating the official Fedora Atomic Desktops.
 
 Fedora infrastructure also produces OCI (bootable container) images from the manifests in this repository.
 
-- **Source Repository**: `workstation-ostree-config` (this repository)
+- **Source Repository**: `atomic-desktops/config` (this repository)
 - **Compose Tool**: Fedora's official [Pungi](https://forge.fedoraproject.org/pungi/pungi) composer.
 - **Output Type**: An OCI container image.
 - **Output Location**: `quay.io/fedora/fedora-<variant_name>` (e.g., `quay.io/fedora/fedora-silverblue`)
@@ -220,9 +220,9 @@ Follow those steps during the Fedora branch process in Fedora:
 
 ### Fedora Ansible
 
-Make a PR similar to
-[ansible#1318](https://pagure.io/fedora-infra/ansible/pull-request/1318) in
-[fedora-infra/ansible](https://pagure.io/fedora-infra/ansible).
+[fedora-infra/ansible](https://forge.fedoraproject.org/infra/ansible) needs various updates.
+The release engineering team should take care of this as part of their SOP, but check that it happens.
+See the [Fedora 45 branching commit](https://forge.fedoraproject.org/infra/ansible/commit/435b621) for an example.
 
 ### This repo
 
@@ -250,5 +250,3 @@ For some background, see:
 - <https://fedoraproject.org/wiki/Changes/WorkstationOstree>
 - <https://fedoraproject.org/wiki/Changes/Silverblue>
 - <https://fedoraproject.org/wiki/Changes/Fedora_Kinoite>
-
-Note also this repo obsoletes https://pagure.io/atomic-ws

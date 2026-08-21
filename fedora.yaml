@@ -29,14 +29,14 @@ conditional-include:
       packages:
         - fedora-release-kinoite
         # Explicitely not included via comps
-        # See: https://pagure.io/fedora-kde/SIG/issue/295
+        # See: https://forge.fedoraproject.org/kde/tracker/issues/295
         - plasma-welcome-fedora
   - if: variant == "kinoite-mobile"
     include:
       packages:
         - fedora-release-kinoite
         # Explicitely not included via comps
-        # See: https://pagure.io/fedora-kde/SIG/issue/295
+        # See: https://forge.fedoraproject.org/kde/tracker/issues/295
         - plasma-welcome-fedora
   - if: variant == "sway-atomic"
     include:

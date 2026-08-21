@@ -19,18 +19,18 @@ packages:
   - qt5-qtxmlpatterns
   # Include papers-thumbnailer otherwise PDF thumbnails won't work in Nautilus
   # https://github.com/fedora-silverblue/issue-tracker/issues/98
-  # https://pagure.io/fedora-workstation/issue/434
+  # https://forge.fedoraproject.org/workstation/user-docs/issues/434
   - papers-thumbnailer
   # Include papers-previewer otherwise print previews are broken in Papers
   # https://github.com/fedora-silverblue/issue-tracker/issues/122
-  # https://pagure.io/fedora-workstation/issue/434
+  # https://forge.fedoraproject.org/workstation/user-docs/issues/434
   - papers-previewer
   # Papers extension for the Nautilus file manager
   - papers-nautilus
   # Include totem-video-thumbnailer for video thumbnailing in Nautilus
-  # https://pagure.io/fedora-workstation/issue/168
+  # https://forge.fedoraproject.org/workstation/user-docs/issues/168
   # Totem was replaced by Showtime but we still need the thumbnailer
-  # https://pagure.io/fedora-workstation/issue/488
+  # https://forge.fedoraproject.org/workstation/user-docs/issues/488
   - totem-video-thumbnailer
   # Make sure that GNOME Software's rpm-ostree plugin is always installed
   - gnome-software-rpm-ostree

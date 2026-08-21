@@ -5,10 +5,10 @@ packages:
   - vulkan-tools
   - xdpyinfo
   # Includes a KIO & KCM (can not be Flatpak'ed), used by Dolphin and Gwenview
-  # See https://pagure.io/fedora-kde/SIG/issue/291
+  # See https://forge.fedoraproject.org/kde/tracker/issues/291
   - kamera
   # Make sure that previous Anaconda dependencies are kept in the image
-  # See: https://pagure.io/fedora-kde/SIG/issue/243
+  # See: https://forge.fedoraproject.org/kde/tracker/issues//243
   - mobile-broadband-provider-info
   # Make sure that modem support is installed
   - NetworkManager-ppp
@@ -25,7 +25,7 @@ exclude-packages:
   - plasma-discover-packagekit
   - plasma-pk-updates
   # Manually excluded as recommended by gtk3 (and likely gtk4 in the future)
-  # See https://pagure.io/fedora-kde/SIG/issue/124
+  # See https://forge.fedoraproject.org/kde/tracker/issues/124
   - tracker
   - tracker-miners
   - localsearch
