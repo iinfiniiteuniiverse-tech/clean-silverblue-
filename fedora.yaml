@@ -60,12 +60,3 @@ conditional-include:
     include:
       packages:
         - fedora-repos-ostree
-
-# Remove the Google Chrome repo from the list of Fedora Third Party enabled
-# repos. Workaround for https://github.com/coreos/rpm-ostree/issues/5494
-postprocess:
-  - |
-    #!/bin/bash
-    set -xeuo pipefail
-
-    sed -i -e '/google-chrome/,+2d' /usr/lib/fedora-third-party/conf.d/fedora-workstation.conf
