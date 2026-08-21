@@ -12,11 +12,11 @@ packages:
   - pinentry-gnome3
   # Include papers-thumbnailer otherwise PDF thumbnails won't work in Nautilus
   # https://github.com/fedora-silverblue/issue-tracker/issues/98
-  # https://pagure.io/fedora-workstation/issue/434
+  # https://forge.fedoraproject.org/workstation/user-docs/issues/434
   - papers-thumbnailer
   # Include papers-previewer otherwise print previews are broken in Papers
   # https://github.com/fedora-silverblue/issue-tracker/issues/122
-  # https://pagure.io/fedora-workstation/issue/434
+  # https://forge.fedoraproject.org/workstation/user-docs/issues/434
   - papers-previewer
   # Papers extension for the Nautilus file manager
   - papers-nautilus
