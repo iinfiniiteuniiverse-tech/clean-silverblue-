@@ -27,11 +27,6 @@ packages:
   - papers-previewer
   # Papers extension for the Nautilus file manager
   - papers-nautilus
-  # Include totem-video-thumbnailer for video thumbnailing in Nautilus
-  # https://forge.fedoraproject.org/workstation/user-docs/issues/168
-  # Totem was replaced by Showtime but we still need the thumbnailer
-  # https://forge.fedoraproject.org/workstation/user-docs/issues/488
-  - totem-video-thumbnailer
   # Make sure that GNOME Software's rpm-ostree plugin is always installed
   - gnome-software-rpm-ostree
   # Needed for GSConnect extension
