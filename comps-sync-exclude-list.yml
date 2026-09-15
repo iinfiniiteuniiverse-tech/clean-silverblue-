@@ -164,6 +164,8 @@ desktop_exclude_list:
     - tcpdump
     - telnet
     - traceroute
+    # Remove uncommon NetworkManager plugins
+    - NetworkManager-libreswan-gnome
   budgie-desktop:
     # Incompatible with ostree for various reasons
     - abrt-desktop
