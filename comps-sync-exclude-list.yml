@@ -166,6 +166,7 @@ desktop_exclude_list:
     - traceroute
     # Remove uncommon NetworkManager plugins
     - NetworkManager-libreswan-gnome
+    - NetworkManager-ssh-gnome
   budgie-desktop:
     # Incompatible with ostree for various reasons
     - abrt-desktop
@@ -176,6 +177,7 @@ desktop_exclude_list:
     - NetworkManager-iodine-gnome
     - NetworkManager-l2tp-gnome
     - NetworkManager-libreswan-gnome
+    - NetworkManager-ssh-gnome
     - NetworkManager-sstp-gnome
     - NetworkManager-strongswan-gnome
     # Included explicitly in the fedora.yaml manifest
@@ -203,6 +205,7 @@ desktop_exclude_list:
     - plasma-nm-l2tp
     - plasma-nm-openswan
     - plasma-nm-pptp
+    - plasma-nm-vpnc
     # Already included in all Atomic Desktops by default
     - toolbox
     # Already included by default for all variants
@@ -221,6 +224,9 @@ desktop_exclude_list:
     - mpv
     # Explicitly added in common.yaml
     - git-core
+    # Remove uncommon NetworkManager plugins
+    - NetworkManager-l2tp-gnome
+    - NetworkManager-libreswan-gnome
   cosmic-desktop:
     # Included explicitly in the fedora.yaml manifest
     - toolbox
