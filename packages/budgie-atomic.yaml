@@ -20,7 +20,6 @@ packages:
   - glib-networking
   - glx-utils
   - gnome-color-manager
-  - gnome-keyring-pam
   - gnome-settings-daemon
   - gtklock
   - initial-setup-gui-wayland-miriway
@@ -33,6 +32,7 @@ packages:
   - mesa-dri-drivers
   - mesa-vulkan-drivers
   - network-manager-applet
+  - pam_oo7
   - plasma-discover
   - plasma-systemmonitor
   - plymouth-system-theme
