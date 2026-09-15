@@ -10,9 +10,9 @@ packages:
   - cosmic-term
   - flatpak
   - gnome-disk-utility
-  - gnome-keyring-pam
   - gnome-system-monitor
   - mesa-dri-drivers
   - mesa-vulkan-drivers
+  - pam_oo7
   - plymouth-system-theme
   - system-config-printer

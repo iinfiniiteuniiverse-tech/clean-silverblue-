@@ -10,7 +10,6 @@ packages:
   - dunst
   - foot
   - fprintd-pam
-  - gnome-keyring-pam
   - grim
   - gvfs
   - gvfs-smb
@@ -20,6 +19,7 @@ packages:
   - mesa-dri-drivers
   - mesa-vulkan-drivers
   - network-manager-applet
+  - pam_oo7
   - pavucontrol
   - pinentry-gnome3
   - playerctl
