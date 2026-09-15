@@ -4,8 +4,6 @@ packages:
   - NetworkManager-libreswan-gnome
   - NetworkManager-openconnect-gnome
   - NetworkManager-openvpn-gnome
-  - NetworkManager-sstp-gnome
-  - NetworkManager-vpnc-gnome
   - Thunar
   - blueman
   - bolt
