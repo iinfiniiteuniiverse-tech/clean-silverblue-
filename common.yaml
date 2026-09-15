@@ -177,6 +177,12 @@ exclude-packages:
   # See: https://gitlab.com/fedora/ostree/sig/-/issues/50
   - fuse
   - fuse-libs
+  # Exclude uncommon NetworkManager plugins
+  - NetworkManager-fortisslvpn
+  - NetworkManager-iodine
+  - NetworkManager-l2tp
+  - NetworkManager-sstp
+  - NetworkManager-vpnc
 
 postprocess:
   - |
