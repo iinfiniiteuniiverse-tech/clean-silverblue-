@@ -6,7 +6,6 @@ packages:
   - NetworkManager-openvpn-gnome
   - NetworkManager-ppp
   - NetworkManager-ssh-gnome
-  - NetworkManager-vpnc-gnome
   - NetworkManager-wwan
   - ark
   - bluejay
