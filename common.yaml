@@ -217,7 +217,7 @@ postprocess:
     # See: https://gitlab.com/fedora/ostree/sig/-/work_items/103
     cat > /usr/lib/systemd/system/fedora-atomic-desktop-appstream-cache-refresh.service << 'EOF'
     [Unit]
-    Description=Workaround for Atomic Destkops to refresh the appstream cache
+    Description=Workaround for Atomic Desktops to refresh the appstream cache
     Documentation=https://gitlab.com/fedora/ostree/sig/-/work_items/103
     ConditionPathIsReadWrite=/var
     ConditionPathExists=/run/ostree-booted
@@ -246,7 +246,7 @@ postprocess:
     # See: https://gitlab.com/fedora/ostree/sig/-/work_items/62
     cat > /usr/lib/systemd/system/fedora-atomic-desktop-mandb-update.service << 'EOF'
     [Unit]
-    Description=Workaround for Atomic Destkops to update mandb cache
+    Description=Workaround for Atomic Desktops to update mandb cache
     Documentation=https://gitlab.com/fedora/ostree/sig/-/work_items/62
     ConditionPathIsReadWrite=/var
     ConditionPathExists=/run/ostree-booted
