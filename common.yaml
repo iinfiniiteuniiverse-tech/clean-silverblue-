@@ -109,6 +109,8 @@ packages:
   - gnupg2-scdaemon
   # Make sure we include the full curl build and not libcurl-minimal
   - libcurl
+  # Include smartctl/smartd tools for disk reliability monitoring
+  - smartmontools
 
 selinux: true
 documentation: true
