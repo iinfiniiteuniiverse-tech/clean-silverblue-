@@ -16,6 +16,13 @@ packages:
   # Allow downstreams to use an alternative
   - toolbox
 
+# AArch64 firmwares that are specific to some boards only and thus can be
+# excluded for downstream builds that do not need them (e.g. Asahi Linux).
+packages-aarch64:
+  - bcm283x-firmware
+  - optee_client
+  - uboot-images-armv8
+
 # Fedora specific packages for each variant
 conditional-include:
   - if: variant == "silverblue"
