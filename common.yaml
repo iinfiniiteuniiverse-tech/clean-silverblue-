@@ -129,9 +129,10 @@ check-groups:
 default_target: graphical.target
 
 packages-aarch64:
-  - grub2-efi
+  - grub2-efi-aa64
   - efibootmgr
-  - shim
+  - shim-aa64
+
 packages-x86_64:
   - grub2-efi-ia32
   - grub2-efi-x64
