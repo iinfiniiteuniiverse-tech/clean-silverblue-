@@ -1,6 +1,5 @@
 # DO NOT EDIT! This content is generated from comps-sync.py
 packages:
-  - NetworkManager-config-connectivity-fedora
   - akonadi-server
   - akonadi-server-mysql
   - ark

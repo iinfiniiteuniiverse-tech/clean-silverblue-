@@ -7,8 +7,6 @@ packages:
   # Includes a KIO & KCM (can not be Flatpak'ed), used by Dolphin and Gwenview
   # See https://forge.fedoraproject.org/kde/tracker/issues/291
   - kamera
-  # Make sure that modem support is installed
-  - NetworkManager-ppp
   # Install gdb to make getting backtraces work with DrKonqi
   - gdb
   # Make sure rpm-ostree support is installed
