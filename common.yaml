@@ -109,6 +109,9 @@ packages:
   - gnupg2-scdaemon
   # Make sure we include the full curl build and not libcurl-minimal
   - libcurl
+  # Make sure that Anaconda dependencies are kept in the image
+  # See: https://forge.fedoraproject.org/kde/tracker/issues/243
+  - mobile-broadband-provider-info
 
 selinux: true
 documentation: true
