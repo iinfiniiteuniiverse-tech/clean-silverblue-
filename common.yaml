@@ -184,7 +184,7 @@ exclude-packages:
   - NetworkManager-libreswan
   - NetworkManager-pptp
   - NetworkManager-ssh
-  - NetworkManager-sstp-gnome
+  - NetworkManager-sstp
   - NetworkManager-strongswan
   - NetworkManager-vpnc
   # Make sure we include the full curl build and not libcurl-minimal
