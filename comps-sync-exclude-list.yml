@@ -116,9 +116,6 @@ exclude_list:
     # Included explicitly in the fedora.yaml manifest
     - fedora-bookmarks
     - firefox
-  networkmanager-submodules:
-    # Let's use the builtin one by default
-    - dhcp-client
   printing:
     # We don't use PackageKit
     - cups-pk-helper
@@ -164,6 +161,10 @@ desktop_exclude_list:
     - tcpdump
     - telnet
     - traceroute
+    # Common NetworkManager plugins are included in another manifest
+    - NetworkManager-adsl
+    - NetworkManager-ppp
+    - NetworkManager-wwan
     # Remove uncommon NetworkManager plugins
     - NetworkManager-libreswan-gnome
     - NetworkManager-ssh-gnome
@@ -172,6 +173,10 @@ desktop_exclude_list:
     - abrt-desktop
     - cups-pk-helper
     - dnfdragora
+    # Common NetworkManager plugins are included in another manifest
+    - NetworkManager-adsl
+    - NetworkManager-ppp
+    - NetworkManager-wwan
     # Remove uncommon NetworkManager plugins
     - NetworkManager-fortisslvpn-gnome
     - NetworkManager-iodine-gnome
@@ -213,6 +218,8 @@ desktop_exclude_list:
     # Pulled-in via the common set of packages
     - fedora-flathub-remote
     - fedora-workstation-repositories
+    # Common NetworkManager plugins are included in another manifest
+    - NetworkManager-config-connectivity-fedora
   kde-mobile:
     # Already included by default for all variants
     - glibc-all-langpacks
