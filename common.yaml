@@ -36,6 +36,9 @@ include:
   - composefs.yaml
   # Selected ownership fixes for files in /etc & /var owned by a dynamic UID/GID
   - dynamic-ugid-ownership-fixes.yaml
+  # Include manifests copied from the bootc base image
+  # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/88
+  - bootc/minimal/ca-trust.yaml
 
 arch-include:
   x86_64:
