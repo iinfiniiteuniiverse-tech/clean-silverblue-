@@ -72,7 +72,7 @@ build-$variant-x86_64:
   stage: build
   script:
     - just compose-image $variant
-    - just upload-container $variant x86_64
+    - just upload-container $variant
   tags:
     - saas-linux-small-amd64
   rules:
@@ -86,7 +86,7 @@ build-$variant-aarch64:
   stage: build
   script:
     - just compose-image $variant
-    - just upload-container $variant aarch64
+    - just upload-container $variant
   tags:
     - saas-linux-small-arm64
   rules:
