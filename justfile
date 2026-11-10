@@ -241,14 +241,13 @@ clean-cache:
     rm -rf ./cache
 
 # Upload a container to a registry and sign it. Used in CI
-upload-container variant="silverblue" arch="default":
+upload-container variant="silverblue":
     #!/bin/bash
     set -euxo pipefail
 
     {{retry_function}}
 
     variant={{variant}}
-    arch={{arch}}
 
     declare -A pretty_names={{pretty_names}}
     variant_pretty=${pretty_names[$variant]-}
@@ -287,11 +286,8 @@ upload-container variant="silverblue" arch="default":
 
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
-    # Only append arch suffix if requested
-    suffix=""
-    if [[ ${arch} != "default" ]]; then
-        suffix="-${arch}"
-    fi
+    # Append architecture as suffix
+    suffix="-$(arch)"
 
     # Support for the zstd:chunked format is not ready yet
     SKOPEO_ARGS=(
@@ -321,14 +317,13 @@ upload-container variant="silverblue" arch="default":
     rm private.key.b64 private.key
 
 # Upload a container to an anonymous registry. Useful for local builds
-upload-container-local variant="silverblue" arch="default":
+upload-container-local variant="silverblue":
     #!/bin/bash
     set -euxo pipefail
 
     {{retry_function}}
 
     variant={{variant}}
-    arch={{arch}}
 
     declare -A pretty_names={{pretty_names}}
     variant_pretty=${pretty_names[$variant]-}
@@ -357,11 +352,8 @@ upload-container-local variant="silverblue" arch="default":
 
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
-    # Only append arch suffix if requested
-    suffix=""
-    if [[ ${arch} != "default" ]]; then
-        suffix="-${arch}"
-    fi
+    # Append architecture as suffix
+    suffix="-$(arch)"
 
     # Support for the zstd:chunked format is not ready yet
     SKOPEO_ARGS=(
