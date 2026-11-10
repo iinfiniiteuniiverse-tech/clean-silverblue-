@@ -9,8 +9,6 @@
 pretty_names := '(
     [silverblue]="Silverblue"
     [kinoite]="Kinoite"
-    [kinoite-nightly]="Kinoite"
-    [kinoite-beta]="Kinoite"
     [kinoite-mobile]="Kinoite"
     [sway-atomic]="Sway Atomic"
     [budgie-atomic]="Budgie Atomic"
@@ -449,15 +447,6 @@ multi-arch-manifest variant="silverblue":
 
     # Sign manifest
     retry 5 60 cosign sign -y --key private.key ${image}:${version}
-
-    if [[ "${variant}" == "kinoite-nightly" ]]; then
-        # Update latest tag for kinoite-nightly only
-        buildah manifest push \
-            "${image}:${version}.${buildid}" \
-            "docker://${image}:latest"
-        # Sign manifest
-        cosign sign -y --key private.key ${image}:latest
-    fi
 
     # Cleanup private key
     rm private.key.b64 private.key
