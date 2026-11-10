@@ -371,6 +371,11 @@ upload-container-local variant="silverblue":
         "oci-archive:${variant}.ociarchive" \
         "docker://${image}:${version}.${buildid}${suffix}"
 
+# Compose a variant and upload it. Used in CI
+compose-upload variant="silverblue": \
+        (compose-image variant) \
+        (upload-container variant)
+
 # Create a multi-arch manifest for a given variant, push it to a registry and sign it
 multi-arch-manifest variant="silverblue":
     #!/bin/bash
