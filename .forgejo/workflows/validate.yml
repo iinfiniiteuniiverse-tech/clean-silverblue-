@@ -31,6 +31,7 @@ jobs:
             just \
             nodejs \
             python3-pyyaml \
+            reuse \
             rpm-ostree
 
       - name: "Checkout the repository"
@@ -38,3 +39,6 @@ jobs:
 
       - name: "Validate manifests and scripts syntax"
         run: just validate
+
+      - name: "REUSE license compliance check"
+        run: reuse lint
