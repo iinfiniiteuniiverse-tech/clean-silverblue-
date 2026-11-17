@@ -316,6 +316,11 @@ upload-container variant="silverblue": compose-id setup-cosign
     # Append architecture as suffix
     suffix="-$(arch)"
 
+    # Append commit hash if we are building a Pull Request
+    if [[ -n ${FORGEJO_PR+x} ]]; then
+        suffix+="-$(git rev-parse --short HEAD)"
+    fi
+
     # Support for the zstd:chunked format is not ready yet
     SKOPEO_ARGS=(
         "--retry-times" "3"
@@ -384,6 +389,11 @@ upload-container-local variant="silverblue": compose-id
 
     # Append architecture as suffix
     suffix="-$(arch)"
+
+    # Append commit hash if we are building a Pull Request
+    if [[ -n ${FORGEJO_PR+x} ]]; then
+        suffix+="-$(git rev-parse --short HEAD)"
+    fi
 
     # Support for the zstd:chunked format is not ready yet
     SKOPEO_ARGS=(
