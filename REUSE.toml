@@ -4,12 +4,14 @@ version = 1
 path = [
   "*.repo",
   "*.yaml",
-  "packages/*.yaml",
+  ".fmf/version",
   ".gitignore",
   "README.md",
+  "bootc/**",
   "ci/*",
   "comps-sync-exclude-list.yml",
   "group",
+  "packages/*.yaml",
   "passwd",
 ]
 SPDX-FileCopyrightText = [

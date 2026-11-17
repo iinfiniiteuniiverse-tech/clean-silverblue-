@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
+# SPDX-License-Identifier: MIT
+
 name: "Validate manifests"
 on:
   pull_request:
