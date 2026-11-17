@@ -69,7 +69,7 @@ branch:
     git checkout main
 
     version={{release_ver}}
-    # recipe will exit if branching the repo fails, such as if branch already exists
+    # Recipe will exit if branching the repo fails, such as if branch already exists
     git branch f${version}
     sed -i "s/${version}/$(( version + 1 ))/g" comps-sync.py README.md
     sed -i "s/releasever: ${version}/releasever: $(( version + 1 ))/" common.yaml
@@ -81,7 +81,8 @@ branch:
     sed -i --follow-symlinks "s/# - fedora/- fedora/" *.yaml
     sed -i --follow-symlinks "s/# - updates/- updates/" *.yaml
     sed -i "s/releasever_ref: \"rawhide\"/releasever_ref: \"${version}\"/" common.yaml
-    git add *.yaml
+    sed -i "s/Fedora-Rawhide/Fedora-${version}/" .forgejo/workflows/pr-build-push.yml
+    git add *.yaml .forgejo/workflows/pr-build-push.yml
     git commit -m "Update configs for branch f${version}"
 
 # Sync the manifests with the content from the Fedora comps repo

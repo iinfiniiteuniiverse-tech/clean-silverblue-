@@ -1,0 +1,75 @@
+# SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
+# SPDX-License-Identifier: MIT
+
+name: "Build & push bootable container images"
+env:
+  COMPOSE: "Fedora-Rawhide"
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+# Prevent multiple workflow runs from racing to ensure that pushes are made
+# sequentialy for the main branch. Also cancel in progress workflow runs for
+# pull requests only.
+concurrency:
+  group: ${{ forgejo.workflow }}-${{ forgejo.ref }}
+  cancel-in-progress: true
+
+# Jobs are currently using a fork of the testing-farm action.
+# See: https://forge.fedoraproject.org/ci/testing-farm/issues/13
+
+jobs:
+  generate-compose-id:
+    runs-on: "testing-farm"
+    outputs:
+      compose_id: "${{ steps.generate.outputs.COMPOSE_ID }}"
+    steps:
+      - name: "Generate COMPOSE_ID"
+        id: "generate"
+        run: |
+          set -euxo pipefail
+          if [[ -z "${COMPOSE_ID}" ]]; then
+            COMPOSE_ID="$(date '+%Y%m%d.0')"
+          fi
+          echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
+        env:
+          COMPOSE_ID: "${{ inputs.compose_id }}"
+  build:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        variant:
+          - name: "silverblue"
+            arch: "x86_64"
+          - name: "silverblue"
+            arch: "aarch64"
+          - name: "kinoite"
+            arch: "x86_64"
+          - name: "kinoite"
+            arch: "aarch64"
+          - name: "sway-atomic"
+            arch: "x86_64"
+          - name: "budgie-atomic"
+            arch: "x86_64"
+          - name: "cosmic-atomic"
+            arch: "x86_64"
+          - name: "cosmic-atomic"
+            arch: "aarch64"
+          - name: "base-atomic"
+            arch: "x86_64"
+          - name: "base-atomic"
+            arch: "aarch64"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.variant.arch }}"
+          plan: "compose/${{ matrix.variant.name }}.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
