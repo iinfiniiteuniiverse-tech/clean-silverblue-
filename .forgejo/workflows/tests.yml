@@ -18,10 +18,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  testing-farm:
+  testing-farm-x86_64:
     runs-on: "testing-farm"
     steps:
       - uses: https://forge.fedoraproject.org/ci/testing-farm@main
         with:
           api_key: ${{ secrets.TESTING_FARM_API_TOKEN }}
           compose: Fedora-Rawhide
+  testing-farm-aarch64:
+    runs-on: "testing-farm"
+    steps:
+      - uses: https://forge.fedoraproject.org/ci/testing-farm@main
+        with:
+          api_key: ${{ secrets.TESTING_FARM_API_TOKEN }}
+          compose: Fedora-Rawhide-aarch64
+          arch: aarch64
+
