@@ -220,6 +220,8 @@ desktop_exclude_list:
     - fedora-workstation-repositories
     # Common NetworkManager plugins are included in another manifest
     - NetworkManager-config-connectivity-fedora
+    # Use the Kinoite specific release package instead
+    - fedora-release-kde-desktop
   kde-mobile:
     # Already included by default for all variants
     - glibc-all-langpacks
