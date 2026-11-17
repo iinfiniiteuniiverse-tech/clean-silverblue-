@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
+# SPDX-License-Identifier: MIT
+
 name: "Compose tests"
 run-name: >
   Compose test (${{ forgejo.event_name }})

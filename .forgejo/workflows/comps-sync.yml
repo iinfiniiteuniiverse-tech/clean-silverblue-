@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
+# SPDX-License-Identifier: MIT
+
 name: "Daily comps-sync check"
 on:
   pull_request:
