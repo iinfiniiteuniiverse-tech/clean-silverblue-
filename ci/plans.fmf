@@ -12,6 +12,7 @@ execute:
   environment:
     REGISTRY: "quay.io"
     RELEASE_REPO: "fedora-atomic-desktops-devel"
+    FORGEJO_PR: "true"
 
   /base-atomic:
     environment+:
@@ -38,6 +39,7 @@ execute:
   environment:
     REGISTRY: "quay.io"
     RELEASE_REPO: "fedora-atomic-desktops-devel"
+    FORGEJO_PR: "true"
 
   /base-atomic:
     environment+:
