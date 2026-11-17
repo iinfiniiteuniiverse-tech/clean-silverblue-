@@ -216,6 +216,8 @@ desktop_exclude_list:
     # Pulled-in via the common set of packages
     - fedora-flathub-remote
     - fedora-workstation-repositories
+    # Use the Kinoite specific release package instead
+    - fedora-release-kde-desktop
   kde-mobile:
     # Already included by default for all variants
     - glibc-all-langpacks
