@@ -1,0 +1,289 @@
+# SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
+# SPDX-License-Identifier: MIT
+
+name: "Build & push bootable container images"
+env:
+  COMPOSE: "Fedora-Rawhide"
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+# Prevent multiple workflow runs from racing to ensure that pushes are made
+# sequentialy for the main branch. Also cancel in progress workflow runs for
+# pull requests only.
+concurrency:
+  group: ${{ forgejo.workflow }}-${{ forgejo.ref }}
+  cancel-in-progress: true
+
+# Jobs are currently using a fork of the testing-farm action.
+# See: https://forge.fedoraproject.org/ci/testing-farm/issues/13
+
+jobs:
+  generate-compose-id:
+    runs-on: "testing-farm"
+    outputs:
+      compose_id: "${{ steps.generate.outputs.COMPOSE_ID }}"
+    steps:
+      - name: "Generate COMPOSE_ID"
+        id: "generate"
+        run: |
+          set -euxo pipefail
+          if [[ -z "${COMPOSE_ID}" ]]; then
+            COMPOSE_ID="$(date '+%Y%m%d.0')"
+          fi
+          echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
+        env:
+          COMPOSE_ID: "${{ inputs.compose_id }}"
+
+  build-base-atomic:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ["x86_64", "aarch64"]
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.arch }}"
+          plan: "compose/base-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  build-silverblue:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ["x86_64", "aarch64"]
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.arch }}"
+          plan: "compose/silverblue.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  build-kinoite:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ["x86_64", "aarch64"]
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.arch }}"
+          plan: "compose/kinoite.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  build-kinoite-mobile:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ["x86_64", "aarch64"]
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.arch }}"
+          plan: "compose/kinoite-mobile.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  build-sway-atomic:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ["x86_64", "aarch64"]
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.arch }}"
+          plan: "compose/sway-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  build-budgie-atomic:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ["x86_64", "aarch64"]
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.arch }}"
+          plan: "compose/budgie-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  build-cosmic-atomic:
+    runs-on: "testing-farm"
+    needs:
+      - "generate-compose-id"
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ["x86_64", "aarch64"]
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          arch: "${{ matrix.arch }}"
+          plan: "compose/cosmic-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  merge-base-atomic:
+    needs:
+      - "build-base-atomic"
+      - "generate-compose-id"
+    runs-on: "testing-farm"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          plan: "merge/base-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  merge-silverblue:
+    needs:
+      - "build-silverblue"
+      - "generate-compose-id"
+    runs-on: "testing-farm"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          plan: "merge/silverblue.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  merge-kinoite:
+    needs:
+      - "build-kinoite"
+      - "generate-compose-id"
+    runs-on: "testing-farm"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          plan: "merge/kinoite.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  merge-kinoite-mobile:
+    needs:
+      - "build-kinoite-mobile"
+      - "generate-compose-id"
+    runs-on: "testing-farm"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          plan: "merge/kinoite-mobile.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  merge-sway-atomic:
+    needs:
+      - "build-sway-atomic"
+      - "generate-compose-id"
+    runs-on: "testing-farm"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          plan: "merge/sway-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  merge-budgie-atomic:
+    needs:
+      - "build-budgie-atomic"
+      - "generate-compose-id"
+    runs-on: "testing-farm"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          plan: "merge/budgie-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
+
+  merge-cosmic-atomic:
+    needs:
+      - "build-cosmic-atomic"
+      - "generate-compose-id"
+    runs-on: "testing-farm"
+    steps:
+      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
+        with:
+          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
+          compose: "${{ env.COMPOSE }}"
+          plan: "merge/cosmic-atomic.*"
+          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
+          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+          secret3: "COSIGN_PRIVATE_KEY=${{ secrets.COSIGN_PRIVATE_KEY }}"
