@@ -54,7 +54,12 @@ retry() {
             sleep ${sleep}
         fi
         # echo "[+] Running (try: ${i}): ${@}"
-        "${@}" && r=0 && break || r=$?
+        if [[ "${1}" == "cosign" ]]; then
+            # Workaround for cosign asking for a password and failing when there is no TTY open
+            echo -n "" | "${@}" && r=0 && break || r=$?
+        else
+            "${@}" && r=0 && break || r=$?
+        fi
     done
     return $r
 }
