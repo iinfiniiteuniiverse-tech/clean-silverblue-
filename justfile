@@ -296,6 +296,7 @@ upload-container variant="silverblue": compose-id setup-cosign
     SKOPEO_ARGS=(
         "--retry-times" "3"
         "--dest-compress-format" "zstd"
+        "--digestfile" "digest.${variant}"
     )
 
     if [[ {{is_rawhide}} ]]; then
@@ -322,7 +323,7 @@ upload-container variant="silverblue": compose-id setup-cosign
     fi
     if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
         # Sign images recursively
-        retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}${suffix}
+        retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant})"
 
         # Cleanup private key
         rm private.key
@@ -433,11 +434,13 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
 
     # Push fully versioned dual arch manifest tag (major version, build date/id)
     retry 5 60 buildah manifest push \
+        --digestfile "digest.${variant}.${compose_id}" \
         "${image}:${version}.${compose_id}" \
         "docker://${image}:${version}.${compose_id}"
 
     # Update "un-versioned" tag (only major version)
     retry 5 60 buildah manifest push \
+        --digestfile "digest.${variant}.${version}" \
         "${image}:${version}.${compose_id}" \
         "docker://${image}:${version}"
 
@@ -454,10 +457,10 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
     fi
     if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
         # Sign fully versionned manifest
-        retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}
+        retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant}.${compose_id})"
 
         # Sign release only manifest
-        retry 5 60 cosign sign -y --key private.key ${image}:${version}
+        retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant}.${version})"
 
         # Cleanup private key
         rm private.key
