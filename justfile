@@ -178,8 +178,7 @@ compose-legacy variant="silverblue":
 
     ${CMD} compose tree "${ARGS[@]}" \
         --add-metadata-string="version=${variant_pretty} ${version}.${buildid}" \
-        "${variant}-ostree.yaml" \
-            |& tee "logs/${variant}_${version}_${buildid}.${timestamp}.log"
+        "${variant}-ostree.yaml"
 
     if [[ ${EUID} -ne 0 ]]; then
         sudo chown --recursive "$(id --user --name):$(id --group --name)" repo cache
