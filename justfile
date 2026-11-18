@@ -315,15 +315,24 @@ upload-container variant="silverblue": compose-id setup-cosign
         "oci-archive:${variant}.ociarchive" \
         "docker://${image}:${version}.${compose_id}${suffix}"
 
-    # Decode private key
-    printenv "COSIGN_PRIVATE_KEY" > private.key.b64
-    base64 --decode private.key.b64 > private.key
+    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]]; then
+        # Decode private key
+        printenv "COSIGN_PRIVATE_KEY" > private.key.b64
+        base64 --decode private.key.b64 > private.key
+        # Cleanup base64 encoded private key
+        rm private.key.b64
+    elif [[ -n ${COSIGN_KEY_1+x} ]]; then
+        # Write private key
+        printenv "COSIGN_KEY_1" > private.key
+        printenv "COSIGN_KEY_2" >> private.key
+    fi
+    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
+        # Sign images recursively
+        retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}${suffix}
 
-    # Sign images recursively
-    retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}${suffix}
-
-    # Cleanup private key
-    rm private.key.b64 private.key
+        # Cleanup private key
+        rm private.key
+    fi
 
 # Upload a container to an anonymous registry. Useful for local builds
 upload-container-local variant="silverblue": compose-id
@@ -420,28 +429,37 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
             "${image}:${version}.${compose_id}-x86_64" \
             "${image}:${version}.${compose_id}-aarch64"
 
-    # Decode private key
-    printenv "COSIGN_PRIVATE_KEY" > private.key.b64
-    base64 --decode private.key.b64 > private.key
-
     # Push fully versioned dual arch manifest tag (major version, build date/id)
     retry 5 60 buildah manifest push \
         "${image}:${version}.${compose_id}" \
         "docker://${image}:${version}.${compose_id}"
-
-    # Sign manifest
-    retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}
 
     # Update "un-versioned" tag (only major version)
     retry 5 60 buildah manifest push \
         "${image}:${version}.${compose_id}" \
         "docker://${image}:${version}"
 
-    # Sign manifest
-    retry 5 60 cosign sign -y --key private.key ${image}:${version}
+    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]]; then
+        # Decode private key
+        printenv "COSIGN_PRIVATE_KEY" > private.key.b64
+        base64 --decode private.key.b64 > private.key
+        # Cleanup base64 encoded private key
+        rm private.key.b64
+    elif [[ -n ${COSIGN_KEY_1+x} ]]; then
+        # Write private key
+        printenv "COSIGN_KEY_1" > private.key
+        printenv "COSIGN_KEY_2" >> private.key
+    fi
+    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
+        # Sign fully versionned manifest
+        retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}
 
-    # Cleanup private key
-    rm private.key.b64 private.key
+        # Sign release only manifest
+        retry 5 60 cosign sign -y --key private.key ${image}:${version}
+
+        # Cleanup private key
+        rm private.key
+    fi
 
 # Pull upstream cosign builds as it is not in Fedora yet. Used in CI
 setup-cosign:
