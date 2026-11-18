@@ -264,7 +264,7 @@ clean-cache:
     rm -rf ./cache
 
 # Upload a container to a registry and sign it. Used in CI
-upload-container variant="silverblue": compose-id
+upload-container variant="silverblue": compose-id setup-cosign
     #!/bin/bash
     set -euxo pipefail
 
@@ -279,10 +279,6 @@ upload-container variant="silverblue": compose-id
         exit 1
     fi
 
-    if [[ "${CI}" != "true" ]]; then
-        echo "Skipping: Not in CI"
-        exit 1
-    fi
     if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
@@ -382,7 +378,7 @@ compose-upload variant="silverblue": \
         (upload-container variant)
 
 # Create a multi-arch manifest for a given variant, push it to a registry and sign it
-multi-arch-manifest variant="silverblue": compose-id
+multi-arch-manifest variant="silverblue": compose-id setup-cosign
     #!/bin/bash
     set -euxo pipefail
 
@@ -397,10 +393,6 @@ multi-arch-manifest variant="silverblue": compose-id
         exit 1
     fi
 
-    if [[ "${CI}" != "true" ]]; then
-        echo "Skipping: Not in CI"
-        exit 1
-    fi
     if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
@@ -450,3 +442,35 @@ multi-arch-manifest variant="silverblue": compose-id
 
     # Cleanup private key
     rm private.key.b64 private.key
+
+# Pull upstream cosign builds as it is not in Fedora yet. Used in CI
+setup-cosign:
+    #!/bin/bash
+    set -euxo pipefail
+
+    if [[ -f "/usr/bin/cosign" ]]; then
+        echo "cosign already installed"
+        exit 0
+    fi
+
+    if [[ -z ${COSIGN_PRIVATE_KEY+x} ]] && [[ -z ${COSIGN_KEY_1+x} ]]; then
+        echo "Skipping cosign setup: No cosign private key found. Signing will be skipped"
+        exit 0
+    fi
+
+    # Stay on 2.x.y for now until we do the work for cosign 3.x
+    cosign_version="2.6.5"
+
+    arch="$(arch)"
+    if [[ "${arch}" == "x86_64" ]]; then
+        cosign_hash="ceeefc3ee466c2454ca24824044643e741e4288051b323fcfef63169e28fbc47"
+    elif [[ "${arch}" == "aarch64" ]]; then
+        cosign_hash="6d488023c25496be4531d3a61560b44786d3c6715d056d987961ac47da4f7306"
+    else
+        echo "Unsupported"
+        exit 1
+    fi
+
+    curl -O --location "https://github.com/sigstore/cosign/releases/download/v${cosign_version}/cosign-${cosign_version}-1.${arch}.rpm"
+    echo "${cosign_hash}  cosign-${cosign_version}-1.${arch}.rpm" | sha256sum --check
+    rpm -ivh --nosignature "cosign-${cosign_version}-1.${arch}.rpm"
