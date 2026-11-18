@@ -130,6 +130,22 @@ manifest variant="silverblue":
 
     rpm-ostree compose tree --print-only --repo=repo {{variant}}.yaml
 
+# Use COMPOSE_ID if set using an environment variable (notably in CI) or
+# generate a fresh one in all other cases, notably for local builds
+compose-id:
+    #!/bin/bash
+    set -euo pipefail
+
+    compose_id=""
+    if [[ -n ${COMPOSE_ID+x} ]]; then
+        compose_id="${COMPOSE_ID}"
+    else
+        echo "No 'COMPOSE_ID' env var set. Generating one."
+        compose_id="$(date '+%Y%m%d.0')"
+    fi
+    echo "${compose_id}" > COMPOSE_ID
+    echo "Using COMPOSE_ID: ${compose_id}"
+
 # Perform dependency resolution for a given variant (defaults to Silverblue)
 compose-dry-run variant="silverblue":
     #!/bin/bash
@@ -148,7 +164,7 @@ compose-dry-run variant="silverblue":
 compose variant="silverblue": (compose-image variant)
 
 # Compose a variant using the legacy non container path (defaults to Silverblue)
-compose-legacy variant="silverblue":
+compose-legacy variant="silverblue": compose-id
     #!/bin/bash
     set -euxo pipefail
 
@@ -171,12 +187,9 @@ compose-legacy variant="silverblue":
     # Set option to reduce fsync for transient builds
     ostree --repo=repo config set 'core.fsync' 'false'
 
-    buildid="$(date '+%Y%m%d.0')"
-    timestamp="$(date --iso-8601=sec)"
-    echo "${buildid}" > .buildid
-
+    compose_id="$(< COMPOSE_ID)"
     version={{release_ver}}
-    echo "Composing ${variant_pretty} ${version}.${buildid} ..."
+    echo "Composing ${variant_pretty} ${version}.${compose_id} ..."
 
     ARGS=(
         "--repo=repo"
@@ -190,7 +203,7 @@ compose-legacy variant="silverblue":
     fi
 
     ${CMD} compose tree "${ARGS[@]}" \
-        --add-metadata-string="version=${variant_pretty} ${version}.${buildid}" \
+        --add-metadata-string="version=${variant_pretty} ${version}.${compose_id}" \
         "${variant}-ostree.yaml"
 
     if [[ ${EUID} -ne 0 ]]; then
@@ -200,7 +213,7 @@ compose-legacy variant="silverblue":
     ostree summary --repo=repo --update
 
 # Compose an Ostree Native Container OCI image
-compose-image variant="silverblue":
+compose-image variant="silverblue": compose-id
     #!/bin/bash
     set -euxo pipefail
 
@@ -216,12 +229,9 @@ compose-image variant="silverblue":
 
     mkdir -p cache
 
-    buildid="$(date '+%Y%m%d.0')"
-    timestamp="$(date --iso-8601=sec)"
-    echo "${buildid}" > .buildid
-
+    compose_id="$(< COMPOSE_ID)"
     version={{release_ver}}
-    echo "Composing ${variant_pretty} ${version}.${buildid} ..."
+    echo "Composing ${variant_pretty} ${version}.${compose_id} ..."
 
     ARGS=(
         "--cachedir=cache"
@@ -254,7 +264,7 @@ clean-cache:
     rm -rf ./cache
 
 # Upload a container to a registry and sign it. Used in CI
-upload-container variant="silverblue":
+upload-container variant="silverblue": compose-id
     #!/bin/bash
     set -euxo pipefail
 
@@ -282,20 +292,14 @@ upload-container variant="silverblue":
         exit 1
     fi
 
-    buildid=""
-    if [[ -f ".buildid" ]]; then
-        buildid="$(< .buildid)"
-    else
-        echo "Skipping: No '.buildid' file"
-        exit 1
-    fi
-
     # Login to the registry
     retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" "${REGISTRY}"
 
     # Login to the registry again for cosign
     retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" \
         --authfile="${HOME}/.docker/config.json" "${REGISTRY}"
+
+    compose_id="$(< COMPOSE_ID)"
 
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
@@ -313,20 +317,20 @@ upload-container variant="silverblue":
     # Push fully versioned tag (major version, build date/id, arch)
     retry 5 60 skopeo copy "${SKOPEO_ARGS[@]}" \
         "oci-archive:${variant}.ociarchive" \
-        "docker://${image}:${version}.${buildid}${suffix}"
+        "docker://${image}:${version}.${compose_id}${suffix}"
 
     # Decode private key
     printenv "COSIGN_PRIVATE_KEY" > private.key.b64
     base64 --decode private.key.b64 > private.key
 
     # Sign images recursively
-    retry 5 60 cosign sign -y --key private.key ${image}:${version}.${buildid}${suffix}
+    retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}${suffix}
 
     # Cleanup private key
     rm private.key.b64 private.key
 
 # Upload a container to an anonymous registry. Useful for local builds
-upload-container-local variant="silverblue":
+upload-container-local variant="silverblue": compose-id
     #!/bin/bash
     set -euxo pipefail
 
@@ -346,18 +350,12 @@ upload-container-local variant="silverblue":
         exit 1
     fi
 
-    buildid=""
-    if [[ -f ".buildid" ]]; then
-        buildid="$(< .buildid)"
-    else
-        echo "Skipping: No '.buildid' file"
-        exit 1
-    fi
-
     if [[ -n ${CI_REGISTRY_USER+x} ]] || [[ -n ${CI_REGISTRY_PASSWORD+x} ]]; then
         # Login to the registry
         retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" "${REGISTRY}"
     fi
+
+    compose_id="$(< COMPOSE_ID)"
 
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
@@ -376,7 +374,7 @@ upload-container-local variant="silverblue":
     # Push fully versioned tag (major version, build date/id, arch)
     retry 5 60 skopeo copy "${SKOPEO_ARGS[@]}" \
         "oci-archive:${variant}.ociarchive" \
-        "docker://${image}:${version}.${buildid}${suffix}"
+        "docker://${image}:${version}.${compose_id}${suffix}"
 
 # Compose a variant and upload it. Used in CI
 compose-upload variant="silverblue": \
@@ -384,7 +382,7 @@ compose-upload variant="silverblue": \
         (upload-container variant)
 
 # Create a multi-arch manifest for a given variant, push it to a registry and sign it
-multi-arch-manifest variant="silverblue":
+multi-arch-manifest variant="silverblue": compose-id
     #!/bin/bash
     set -euxo pipefail
 
@@ -412,14 +410,6 @@ multi-arch-manifest variant="silverblue":
         exit 1
     fi
 
-    buildid=""
-    if [[ -f ".buildid" ]]; then
-        buildid="$(< .buildid)"
-    else
-        echo "Skipping: No '.buildid' file"
-        exit 1
-    fi
-
     # Login to the registry
     retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" "${REGISTRY}"
 
@@ -427,14 +417,16 @@ multi-arch-manifest variant="silverblue":
     retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" \
         --authfile="${HOME}/.docker/config.json" "${REGISTRY}"
 
+    compose_id="$(< COMPOSE_ID)"
+
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
     version={{release_ver}}
 
     # Create manifest with full version tags
-    buildah manifest create "${image}:${version}.${buildid}" \
-            "${image}:${version}.${buildid}-x86_64" \
-            "${image}:${version}.${buildid}-aarch64"
+    buildah manifest create "${image}:${version}.${compose_id}" \
+            "${image}:${version}.${compose_id}-x86_64" \
+            "${image}:${version}.${compose_id}-aarch64"
 
     # Decode private key
     printenv "COSIGN_PRIVATE_KEY" > private.key.b64
@@ -442,15 +434,15 @@ multi-arch-manifest variant="silverblue":
 
     # Push fully versioned dual arch manifest tag (major version, build date/id)
     retry 5 60 buildah manifest push \
-        "${image}:${version}.${buildid}" \
-        "docker://${image}:${version}.${buildid}"
+        "${image}:${version}.${compose_id}" \
+        "docker://${image}:${version}.${compose_id}"
 
     # Sign manifest
-    retry 5 60 cosign sign -y --key private.key ${image}:${version}.${buildid}
+    retry 5 60 cosign sign -y --key private.key ${image}:${version}.${compose_id}
 
     # Update "un-versioned" tag (only major version)
     retry 5 60 buildah manifest push \
-        "${image}:${version}.${buildid}" \
+        "${image}:${version}.${compose_id}" \
         "docker://${image}:${version}"
 
     # Sign manifest
