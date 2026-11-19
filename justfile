@@ -289,11 +289,17 @@ upload-container variant="silverblue": compose-id setup-cosign
     fi
 
     # Login to the registry
-    retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" "${REGISTRY}"
+    retry 5 60 skopeo login \
+        --username "${CI_REGISTRY_USER}" \
+        --password "${CI_REGISTRY_PASSWORD}" \
+        "${REGISTRY}"
 
     # Login to the registry again for cosign
-    retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" \
-        --authfile="${HOME}/.docker/config.json" "${REGISTRY}"
+    retry 5 60 skopeo login \
+        --username "${CI_REGISTRY_USER}" \
+        --password "${CI_REGISTRY_PASSWORD}" \
+        --authfile="${HOME}/.docker/config.json" \
+        "${REGISTRY}"
 
     compose_id="$(< COMPOSE_ID)"
 
@@ -358,7 +364,10 @@ upload-container-local variant="silverblue": compose-id
 
     if [[ -n ${CI_REGISTRY_USER+x} ]] || [[ -n ${CI_REGISTRY_PASSWORD+x} ]]; then
         # Login to the registry
-        retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" "${REGISTRY}"
+        retry 5 60 skopeo login \
+            --username "${CI_REGISTRY_USER}" \
+            --password "${CI_REGISTRY_PASSWORD}" \
+            "${REGISTRY}"
     fi
 
     compose_id="$(< COMPOSE_ID)"
@@ -413,11 +422,17 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
     fi
 
     # Login to the registry
-    retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" "${REGISTRY}"
+    retry 5 60 skopeo login \
+        --username "${CI_REGISTRY_USER}" \
+        --password "${CI_REGISTRY_PASSWORD}" \
+        "${REGISTRY}"
 
     # Login to the registry again for cosign
-    retry 5 60 skopeo login --username "${CI_REGISTRY_USER}" --password "${CI_REGISTRY_PASSWORD}" \
-        --authfile="${HOME}/.docker/config.json" "${REGISTRY}"
+    retry 5 60 skopeo login \
+        --username "${CI_REGISTRY_USER}" \
+        --password "${CI_REGISTRY_PASSWORD}" \
+        --authfile="${HOME}/.docker/config.json" \
+        "${REGISTRY}"
 
     compose_id="$(< COMPOSE_ID)"
 
