@@ -90,7 +90,6 @@ cat <<EOF
           env1: "COMPOSE_ID=\${{ needs.generate-compose-id.outputs.compose_id }}"
           secret1: "CI_REGISTRY_USER=\${{ secrets.CI_REGISTRY_USER }}"
           secret2: "CI_REGISTRY_PASSWORD=\${{ secrets.CI_REGISTRY_PASSWORD }}"
-          secret3: "COSIGN_PRIVATE_KEY=\${{ secrets.COSIGN_PRIVATE_KEY }}"
 EOF
 done
 
@@ -111,7 +110,6 @@ cat <<EOF
           env1: "COMPOSE_ID=\${{ needs.generate-compose-id.outputs.compose_id }}"
           secret1: "CI_REGISTRY_USER=\${{ secrets.CI_REGISTRY_USER }}"
           secret2: "CI_REGISTRY_PASSWORD=\${{ secrets.CI_REGISTRY_PASSWORD }}"
-          secret3: "COSIGN_PRIVATE_KEY=\${{ secrets.COSIGN_PRIVATE_KEY }}"
 EOF
 done
 } > ".forgejo/workflows/pr-build-push.yml"
