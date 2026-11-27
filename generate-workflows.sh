@@ -92,24 +92,4 @@ cat <<EOF
           secret2: "CI_REGISTRY_PASSWORD=\${{ secrets.CI_REGISTRY_PASSWORD }}"
 EOF
 done
-
-for variant in "${variants[@]}"; do
-cat <<EOF
-
-  merge-${variant}:
-    needs:
-      - "build-${variant}"
-      - "generate-compose-id"
-    runs-on: "testing-farm"
-    steps:
-      - uses: "${tf_action_url}"
-        with:
-          api_key: "\${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "\${{ env.COMPOSE }}"
-          plan: "merge/${variant}.*"
-          env1: "COMPOSE_ID=\${{ needs.generate-compose-id.outputs.compose_id }}"
-          secret1: "CI_REGISTRY_USER=\${{ secrets.CI_REGISTRY_USER }}"
-          secret2: "CI_REGISTRY_PASSWORD=\${{ secrets.CI_REGISTRY_PASSWORD }}"
-EOF
-done
 } > ".forgejo/workflows/pr-build-push.yml"
