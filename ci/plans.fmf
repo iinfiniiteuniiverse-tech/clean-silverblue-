@@ -23,6 +23,9 @@ execute:
   /kinoite:
     environment+:
       COMPOSE_IMAGE: kinoite
+  /kinoite-mobile:
+    environment+:
+      COMPOSE_IMAGE: kinoite-mobile
   /sway-atomic:
     environment+:
       COMPOSE_IMAGE: sway-atomic
