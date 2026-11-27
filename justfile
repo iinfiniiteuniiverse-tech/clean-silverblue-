@@ -233,10 +233,17 @@ compose-image variant="silverblue": compose-id
     version={{release_ver}}
     echo "Composing ${variant_pretty} ${version}.${compose_id} ..."
 
+    # How long to keep the images available in the registry on quay.io
+    week_count="4"
+    # Only keep the build for a week if we are building a Pull Request
+    if [[ -n ${FORGEJO_PR+x} ]]; then
+        week_count="1"
+    fi
+
     ARGS=(
         "--cachedir=cache"
         "--initialize"
-        "--label=quay.expires-after=4w"
+        "--label=quay.expires-after=${week_count}w"
         "--max-layers=96"
         "--force-nocache"
     )
