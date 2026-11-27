@@ -35,136 +35,41 @@ jobs:
           echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
         env:
           COMPOSE_ID: "${{ inputs.compose_id }}"
-
-  build-base-atomic:
+  build:
     runs-on: "testing-farm"
     needs:
       - "generate-compose-id"
     strategy:
       fail-fast: false
       matrix:
-        arch: ["x86_64", "aarch64"]
+        variant:
+          - name: "silverblue"
+            arch: "x86_64"
+          - name: "silverblue"
+            arch: "aarch64"
+          - name: "kinoite"
+            arch: "x86_64"
+          - name: "kinoite"
+            arch: "aarch64"
+          - name: "sway-atomic"
+            arch: "x86_64"
+          - name: "budgie-atomic"
+            arch: "x86_64"
+          - name: "cosmic-atomic"
+            arch: "x86_64"
+          - name: "cosmic-atomic"
+            arch: "aarch64"
+          - name: "base-atomic"
+            arch: "x86_64"
+          - name: "base-atomic"
+            arch: "aarch64"
     steps:
       - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
         with:
           api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
           compose: "${{ env.COMPOSE }}"
-          arch: "${{ matrix.arch }}"
-          plan: "compose/base-atomic.*"
-          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
-          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
-          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
-
-  build-silverblue:
-    runs-on: "testing-farm"
-    needs:
-      - "generate-compose-id"
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ["x86_64", "aarch64"]
-    steps:
-      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
-        with:
-          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
-          arch: "${{ matrix.arch }}"
-          plan: "compose/silverblue.*"
-          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
-          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
-          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
-
-  build-kinoite:
-    runs-on: "testing-farm"
-    needs:
-      - "generate-compose-id"
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ["x86_64", "aarch64"]
-    steps:
-      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
-        with:
-          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
-          arch: "${{ matrix.arch }}"
-          plan: "compose/kinoite.*"
-          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
-          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
-          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
-
-  build-kinoite-mobile:
-    runs-on: "testing-farm"
-    needs:
-      - "generate-compose-id"
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ["x86_64", "aarch64"]
-    steps:
-      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
-        with:
-          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
-          arch: "${{ matrix.arch }}"
-          plan: "compose/kinoite-mobile.*"
-          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
-          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
-          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
-
-  build-sway-atomic:
-    runs-on: "testing-farm"
-    needs:
-      - "generate-compose-id"
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ["x86_64", "aarch64"]
-    steps:
-      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
-        with:
-          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
-          arch: "${{ matrix.arch }}"
-          plan: "compose/sway-atomic.*"
-          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
-          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
-          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
-
-  build-budgie-atomic:
-    runs-on: "testing-farm"
-    needs:
-      - "generate-compose-id"
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ["x86_64", "aarch64"]
-    steps:
-      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
-        with:
-          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
-          arch: "${{ matrix.arch }}"
-          plan: "compose/budgie-atomic.*"
-          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
-          secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
-          secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
-
-  build-cosmic-atomic:
-    runs-on: "testing-farm"
-    needs:
-      - "generate-compose-id"
-    strategy:
-      fail-fast: false
-      matrix:
-        arch: ["x86_64", "aarch64"]
-    steps:
-      - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
-        with:
-          api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
-          arch: "${{ matrix.arch }}"
-          plan: "compose/cosmic-atomic.*"
+          arch: "${{ matrix.variant.arch }}"
+          plan: "compose/${{ matrix.variant.name }}.*"
           env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
           secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
           secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
