@@ -10,6 +10,7 @@ path = [
   "bootc/**",
   "ci/*",
   "comps-sync-exclude-list.yml",
+  "files/**",
   "group",
   "packages/*.yaml",
   "passwd",

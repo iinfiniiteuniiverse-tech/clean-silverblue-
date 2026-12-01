@@ -36,18 +36,20 @@ exclude-packages:
   - qt5-qtbase
 
 # Kinoite specific workarounds and configuration
+add-files:
+  # Enable weekly auto updates in Discover. In the future, Flatpaks will be
+  # updated daily. See: https://bugs.kde.org/show_bug.cgi?id=454422
+  - - files/etc/xdg/PlasmaDiscoverUpdates
+    - /etc/xdg/PlasmaDiscoverUpdates
+
+# Kinoite specific workarounds and configuration
 postprocess:
   - |
     #!/bin/bash
     set -xeuo pipefail
 
-    # Enable weekly auto updates in Discover. In the future, Flatpaks will be
-    # updated daily. See: https://bugs.kde.org/show_bug.cgi?id=454422
-    cat > /etc/xdg/PlasmaDiscoverUpdates <<EOF
-    [Global]
-    UseUnattendedUpdates=true
-    RequiredNotificationInterval=604800
-    EOF
+    # Set mode for files added above
+    chmod 0644 /etc/xdg/PlasmaDiscoverUpdates
 
   # Workaroud for missing shadow & gshadow entries for plasmalogin. See:
   # https://forge.fedoraproject.org/kde/tickets/issues/684
