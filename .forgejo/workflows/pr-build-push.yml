@@ -3,7 +3,7 @@
 
 name: "Build & push bootable container images"
 env:
-  COMPOSE: "Fedora-Rawhide"
+  COMPOSE: "Fedora-44"
 
 on:
   pull_request_target:
