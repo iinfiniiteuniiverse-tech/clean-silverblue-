@@ -3,8 +3,11 @@
 
 # Keep the name short to make it more readable in the web interface.
 name: "Compose"
-env:
-  COMPOSE: "Fedora-Rawhide"
+
+# The workflow generates the compose to use by default based on the target
+# branch. Set the env var below to override it temporarily if needed.
+# env:
+#   COMPOSE: ""
 
 on:
   pull_request_target:
@@ -24,15 +27,27 @@ jobs:
   generate-compose-id:
     runs-on: "testing-farm"
     outputs:
+      compose: "${{ steps.generate.outputs.COMPOSE }}"
       compose_id: "${{ steps.generate.outputs.COMPOSE_ID }}"
     steps:
-      - name: "Generate COMPOSE_ID"
+      - name: "Generate COMPOSE and COMPOSE_ID"
         id: "generate"
         run: |
           set -euxo pipefail
+          if [[ -z ${COMPOSE:+x} ]]; then
+            if [[ "${BASE_REF}" == "main"]]; then
+              COMPOSE="Fedora-Rawhide"
+            else
+              COMPOSE="Fedora-${BASE_REF#f}"
+            fi
+          fi
+          echo "COMPOSE=${COMPOSE}" >> $FORGEJO_OUTPUT
+
           COMPOSE_ID="$(date '+%Y%m%d.0')-pr${PR_ID}-$(echo g${GIT_SHA} | cut -c 1-8)"
           echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
         env:
+          COMPOSE: "${{ env.COMPOSE }}"
+          BASE_REF: "${{ forgejo.base_ref }}"
           PR_ID: "${{ forgejo.event.number }}"
           GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
 
@@ -100,7 +115,7 @@ jobs:
       - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
         with:
           api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
+          compose: "${{ needs.generate-compose-id.outputs.compose }}"
           arch: "${{ matrix.variant.arch }}"
           plan: "compose/${{ matrix.variant.name }}.*"
           env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"

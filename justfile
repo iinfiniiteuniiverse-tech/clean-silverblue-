@@ -80,8 +80,7 @@ branch:
     sed -i --follow-symlinks "s/# - fedora/- fedora/" *.yaml
     sed -i --follow-symlinks "s/# - updates/- updates/" *.yaml
     sed -i "s/releasever_ref: \"rawhide\"/releasever_ref: \"${version}\"/" common.yaml
-    sed -i "s/Fedora-Rawhide/Fedora-${version}/" .forgejo/workflows/pr-build-push.yml
-    git add *.yaml .forgejo/workflows/pr-build-push.yml
+    git add *.yaml
     git commit -m "Update configs for branch f${version}"
 
 # Sync the manifests with the content from the Fedora comps repo
