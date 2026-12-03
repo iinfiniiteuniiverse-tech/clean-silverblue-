@@ -30,11 +30,13 @@ jobs:
         run: |
           set -euxo pipefail
           if [[ -z "${COMPOSE_ID}" ]]; then
-            COMPOSE_ID="$(date '+%Y%m%d.0')"
+            COMPOSE_ID="$(date '+%Y%m%d.0')-pr${PR_ID}-$(echo g${GIT_SHA} | cut -c 1-8)"
           fi
           echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
         env:
           COMPOSE_ID: "${{ inputs.compose_id }}"
+          PR_ID: "${{ forgejo.event.number }}"
+          GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
   build:
     runs-on: "testing-farm"
     needs:
@@ -73,3 +75,33 @@ jobs:
           env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
           secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
           secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
+
+  post-results:
+    needs:
+      - "generate-compose-id"
+      - "build"
+    runs-on: "docker"
+    if: "${{ always() }}"
+    steps:
+      - name: "Post comment with instructions to fetch container images"
+        env:
+          COMPOSE_ID: "${{ needs.generate-compose-id.outputs.compose_id }}"
+          PR_ID: "${{ forgejo.event.number }}"
+          GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
+        run: |
+          set -euo pipefail
+          sha="$(echo ${GIT_SHA} | cut -c 1-8)"
+          comment='Bootable container images built from this PR can be found in the'
+          comment+'[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel).'
+          comment+='Example:\n'
+          comment+='```\n'
+          comment+="sudo bootc switch quay.io/fedora-atomic-desktops-devel/silverblue:${COMPOSE_ID}-x86_64\n"
+          comment+='```\n'
+          comment+='They expire in a week. Push to this PR to trigger another build.'
+          curl \
+              "${FORGEJO_API_URL}/repos/${FORGEJO_REPOSITORY}/issues/${ID}/comments" \
+              --request POST \
+              --header "accept: application/json" \
+              --header "Content-Type: application/json" \
+              --header "Authorization: token ${FORGEJO_TOKEN}" \
+              --data "{ \"body\": \"${comment}\"}"
