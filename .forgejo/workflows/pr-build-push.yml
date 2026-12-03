@@ -30,12 +30,9 @@ jobs:
         id: "generate"
         run: |
           set -euxo pipefail
-          if [[ -z "${COMPOSE_ID}" ]]; then
-            COMPOSE_ID="$(date '+%Y%m%d.0')-pr${PR_ID}-$(echo g${GIT_SHA} | cut -c 1-8)"
-          fi
+          COMPOSE_ID="$(date '+%Y%m%d.0')-pr${PR_ID}-$(echo g${GIT_SHA} | cut -c 1-8)"
           echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
         env:
-          COMPOSE_ID: "${{ inputs.compose_id }}"
           PR_ID: "${{ forgejo.event.number }}"
           GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
 
