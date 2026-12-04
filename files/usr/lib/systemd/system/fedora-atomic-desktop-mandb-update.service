@@ -1,0 +1,17 @@
+[Unit]
+Description=Workaround for Atomic Desktops to update mandb cache
+Documentation=https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
+ConditionPathIsReadWrite=/var
+ConditionPathIsMountPoint=/sysroot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=MAN_NO_LOCALE_WARNING=1
+ExecStart=mandb -q
+Nice=19
+IOWeight=10
+
+[Install]
+WantedBy=multi-user.target

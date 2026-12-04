@@ -48,5 +48,5 @@ postprocess:
     #!/bin/bash
     set -xeuo pipefail
 
-    # Set mode for files added above
+    # Set mode for files added with add-files
     chmod 0644 /etc/xdg/PlasmaDiscoverUpdates

@@ -1,0 +1,16 @@
+[Unit]
+Description=Workaround for Atomic Desktops to refresh the appstream cache
+Documentation=https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
+ConditionPathIsReadWrite=/var
+ConditionPathIsMountPoint=/sysroot
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=appstreamcli refresh --force
+Nice=19
+IOWeight=10
+
+[Install]
+WantedBy=multi-user.target

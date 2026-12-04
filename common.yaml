@@ -199,15 +199,29 @@ exclude-packages:
   # Make sure we include the full curl build and not libcurl-minimal
   - libcurl-minimal
 
+add-files:
+  # Work around https://bugzilla.redhat.com/show_bug.cgi?id=1265295
+  # From https://github.com/coreos/fedora-coreos-config/blob/testing-devel/overlay.d/05core/usr/lib/systemd/journald.conf.d/10-coreos-persistent.conf
+  - - files/usr/lib/systemd/journald.conf.d/10-persistent.conf
+    - /usr/lib/systemd/journald.conf.d/10-persistent.conf
+  # Workaround broken appstream cache update
+  # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
+  - - files/usr/lib/systemd/system/fedora-atomic-desktop-appstream-cache-refresh.service
+    - /usr/lib/systemd/system/fedora-atomic-desktop-appstream-cache-refresh.service
+  # Workaround broken mandb cache update
+  # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
+  - - files/usr/lib/systemd/system/fedora-atomic-desktop-mandb-update.service
+    - /usr/lib/systemd/system/fedora-atomic-desktop-mandb-update.service
+
 postprocess:
   - |
     #!/usr/bin/env bash
     set -xeuo pipefail
 
-    # Work around https://bugzilla.redhat.com/show_bug.cgi?id=1265295
-    # From https://github.com/coreos/fedora-coreos-config/blob/testing-devel/overlay.d/05core/usr/lib/systemd/journald.conf.d/10-coreos-persistent.conf
-    install -dm0755 /usr/lib/systemd/journald.conf.d/
-    echo -e "[Journal]\nStorage=persistent" > /usr/lib/systemd/journald.conf.d/10-persistent.conf
+    # Set mode for files added with add-files
+    chmod 0644 /usr/lib/systemd/journald.conf.d/10-persistent.conf
+    chmod 0644 /usr/lib/systemd/system/fedora-atomic-desktop-appstream-cache-refresh.service
+    chmod 0644 /usr/lib/systemd/system/fedora-atomic-desktop-mandb-update.service
 
     # See: https://src.fedoraproject.org/rpms/glibc/pull-request/4
     # Basically that program handles deleting old shared library directories
@@ -231,60 +245,17 @@ postprocess:
     ln -snf /usr/libexec/samba/cups_backend_smb /usr/lib/cups/backend/smb
 
     # Workaround broken appstream cache update
-    # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
-    cat > /usr/lib/systemd/system/fedora-atomic-desktop-appstream-cache-refresh.service << 'EOF'
-    [Unit]
-    Description=Workaround for Atomic Desktops to refresh the appstream cache
-    Documentation=https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
-    ConditionPathIsReadWrite=/var
-    ConditionPathIsMountPoint=/sysroot
-    After=local-fs.target
-
-    [Service]
-    Type=oneshot
-    RemainAfterExit=yes
-    ExecStart=appstreamcli refresh --force
-    Nice=19
-    IOWeight=10
-
-    [Install]
-    WantedBy=multi-user.target
-    EOF
-
     cat >> /usr/lib/systemd/system-preset/81-atomic-desktop.preset << 'EOF'
 
     # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
     enable fedora-atomic-desktop-appstream-cache-refresh.service
     EOF
-
     systemctl preset fedora-atomic-desktop-appstream-cache-refresh.service
 
     # Workaround broken mandb cache update
-    # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
-    cat > /usr/lib/systemd/system/fedora-atomic-desktop-mandb-update.service << 'EOF'
-    [Unit]
-    Description=Workaround for Atomic Desktops to update mandb cache
-    Documentation=https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
-    ConditionPathIsReadWrite=/var
-    ConditionPathIsMountPoint=/sysroot
-    After=local-fs.target
-
-    [Service]
-    Type=oneshot
-    RemainAfterExit=yes
-    Environment=MAN_NO_LOCALE_WARNING=1
-    ExecStart=mandb -q
-    Nice=19
-    IOWeight=10
-
-    [Install]
-    WantedBy=multi-user.target
-    EOF
-
     cat >> /usr/lib/systemd/system-preset/81-atomic-desktop.preset << 'EOF'
 
     # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
     enable fedora-atomic-desktop-mandb-update.service
     EOF
-
     systemctl preset fedora-atomic-desktop-mandb-update.service
