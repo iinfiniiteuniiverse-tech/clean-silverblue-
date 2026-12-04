@@ -23,16 +23,18 @@ concurrency:
 # See: https://forge.fedoraproject.org/ci/testing-farm/issues/13
 
 jobs:
-  generate-compose-id:
+  generate:
     runs-on: "testing-farm"
     outputs:
       compose: "${{ steps.generate.outputs.COMPOSE }}"
       compose_id: "${{ steps.generate.outputs.COMPOSE_ID }}"
+      releasever: "${{ steps.generate.outputs.RELEASEVER }}"
     steps:
-      - name: "Generate COMPOSE and COMPOSE_ID"
+      - name: "Generate COMPOSE, COMPOSE_ID and RELEASEVER"
         id: "generate"
         run: |
           set -euxo pipefail
+
           if [[ -z ${COMPOSE:+x} ]]; then
             if [[ "${BASE_REF}" == "main" ]]; then
               COMPOSE="Fedora-Rawhide"
@@ -42,6 +44,13 @@ jobs:
           fi
           echo "COMPOSE=${COMPOSE}" >> $FORGEJO_OUTPUT
 
+          if [[ "${BASE_REF}" == "main" ]]; then
+            RELEASEVER="rawhide"
+          else
+            RELEASEVER="${BASE_REF#f}"
+          fi
+          echo "RELEASEVER=${RELEASEVER}" >> $FORGEJO_OUTPUT
+
           COMPOSE_ID="$(date '+%Y%m%d.0')-pr${PR_ID}-$(echo g${GIT_SHA} | cut -c 1-8)"
           echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
         env:
@@ -50,9 +59,9 @@ jobs:
           PR_ID: "${{ forgejo.event.number }}"
           GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
 
-  post-results:
+  comment:
     needs:
-      - "generate-compose-id"
+      - "generate"
     runs-on: "docker"
     if: "${{ always() }}"
     steps:
@@ -60,26 +69,22 @@ jobs:
         env:
           COMPOSE_ID: "${{ needs.generate-compose-id.outputs.compose_id }}"
           PR_ID: "${{ forgejo.event.number }}"
-          GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
-          BASE_REF: "${{ forgejo.base_ref }}"
+          RELEASEVER: "${{ needs.generate-compose-id.outputs.releasever }}"
         run: |
           set -euo pipefail
-          sha="$(echo ${GIT_SHA} | cut -c 1-8)"
-          if [[ "${BASE_REF}" == "main" ]]; then
-            releasever="rawhide"
-          else
-            releasever="${BASE_REF#f}"
-          fi
+
           comment='Bootable container images built from this PR will be available from the '
-          comment+='[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel).\n\n'
+          comment+='[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel). '
           comment+='Use the following commands to test them:\n\n'
-          comment+='```\n'
           for variant in 'silverblue' 'kinoite' 'kinoite-mobile' 'sway-atomic' 'budgie-atomic' 'cosmic-atomic'; do
-            comment+="sudo bootc switch quay.io/fedora-atomic-desktops-devel/${variant}:${releasever}.${COMPOSE_ID}-x86_64\n"
+            comment+='```\n'
+            comment+="sudo bootc switch quay.io/fedora-atomic-desktops-devel/${variant}:${RELEASEVER}.${COMPOSE_ID}-x86_64\n"
+            comment+='```\n'
           done
-          comment+='```\n\n'
-          comment+='Replace `x86_64` with `aarch64` as needed.\n\n'
-          comment+='The container images expire in a week. Push an update to this PR to trigger a new build.'
+          comment+='Replace `x86_64` with `aarch64` as needed. '
+          comment+='The container images expire in a week. '
+          comment+='Push an update to this PR to trigger a new build.'
+
           curl \
               "${FORGEJO_API_URL}/repos/${FORGEJO_REPOSITORY}/issues/${PR_ID}/comments" \
               --request POST \
@@ -91,7 +96,7 @@ jobs:
   build:
     runs-on: "testing-farm"
     needs:
-      - "generate-compose-id"
+      - "generate"
     strategy:
       fail-fast: false
       matrix:
