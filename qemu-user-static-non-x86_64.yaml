@@ -1,5 +1,5 @@
 # Keep only x86_64 emulation for aarch64
-# See: https://gitlab.com/fedora/ostree/sig/-/issues/59
+# See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/59
 packages:
   - qemu-user-static-x86
 exclude-packages:
