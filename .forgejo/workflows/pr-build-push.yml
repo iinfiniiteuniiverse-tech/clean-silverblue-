@@ -1,19 +1,22 @@
 # SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
 # SPDX-License-Identifier: MIT
 
-name: "Build & push bootable container images"
-env:
-  COMPOSE: "Fedora-44"
+# Keep the name short to make it more readable in the web interface.
+name: "Compose"
+
+# The workflow generates the compose to use by default based on the target
+# branch. Set the env var below to override it temporarily if needed.
+# env:
+#   COMPOSE: ""
 
 on:
   pull_request_target:
     types: [opened, synchronize, reopened]
 
-# Prevent multiple workflow runs from racing to ensure that pushes are made
-# sequentialy for the main branch. Also cancel in progress workflow runs for
-# pull requests only.
+# Group workflows by head_ref to support pull_request_target and cancel in
+# progress workflow runs.
 concurrency:
-  group: ${{ forgejo.workflow }}-${{ forgejo.ref }}
+  group: ${{ forgejo.workflow }}-${{ forgejo.head_ref }}
   cancel-in-progress: true
 
 # Jobs are currently using a fork of the testing-farm action.
@@ -23,18 +26,62 @@ jobs:
   generate-compose-id:
     runs-on: "testing-farm"
     outputs:
+      compose: "${{ steps.generate.outputs.COMPOSE }}"
       compose_id: "${{ steps.generate.outputs.COMPOSE_ID }}"
     steps:
-      - name: "Generate COMPOSE_ID"
+      - name: "Generate COMPOSE and COMPOSE_ID"
         id: "generate"
         run: |
           set -euxo pipefail
-          if [[ -z "${COMPOSE_ID}" ]]; then
-            COMPOSE_ID="$(date '+%Y%m%d.0')"
+          if [[ -z ${COMPOSE:+x} ]]; then
+            if [[ "${BASE_REF}" == "main" ]]; then
+              COMPOSE="Fedora-Rawhide"
+            else
+              COMPOSE="Fedora-${BASE_REF#f}"
+            fi
           fi
+          echo "COMPOSE=${COMPOSE}" >> $FORGEJO_OUTPUT
+
+          COMPOSE_ID="$(date '+%Y%m%d.0')-pr${PR_ID}-$(echo g${GIT_SHA} | cut -c 1-8)"
           echo "COMPOSE_ID=${COMPOSE_ID}" >> $FORGEJO_OUTPUT
         env:
-          COMPOSE_ID: "${{ inputs.compose_id }}"
+          COMPOSE: "${{ env.COMPOSE }}"
+          BASE_REF: "${{ forgejo.base_ref }}"
+          PR_ID: "${{ forgejo.event.number }}"
+          GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
+
+  post-results:
+    needs:
+      - "generate-compose-id"
+    runs-on: "docker"
+    if: "${{ always() }}"
+    steps:
+      - name: "Post comment with instructions to fetch container images"
+        env:
+          COMPOSE_ID: "${{ needs.generate-compose-id.outputs.compose_id }}"
+          PR_ID: "${{ forgejo.event.number }}"
+          GIT_SHA: "${{ forgejo.event.pull_request.head.sha }}"
+        run: |
+          set -euo pipefail
+          sha="$(echo ${GIT_SHA} | cut -c 1-8)"
+          comment='Bootable container images built from this PR will be available from the '
+          comment+='[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel).\n\n'
+          comment+='Use the following commands to test them:\n\n'
+          comment+='```\n'
+          for variant in 'silverblue' 'kinoite' 'kinoite-mobile' 'sway-atomic' 'budgie-atomic' 'cosmic-atomic'; do
+            comment+="sudo bootc switch quay.io/fedora-atomic-desktops-devel/${variant}:${COMPOSE_ID}-x86_64\n"
+          done
+          comment+='```\n\n'
+          comment+='Replace `x86_64` with `aarch64` as needed.\n\n'
+          comment+='The container images expire in a week. Push an update to this PR to trigger a new build.'
+          curl \
+              "${FORGEJO_API_URL}/repos/${FORGEJO_REPOSITORY}/issues/${PR_ID}/comments" \
+              --request POST \
+              --header "accept: application/json" \
+              --header "Content-Type: application/json" \
+              --header "Authorization: token ${FORGEJO_TOKEN}" \
+              --data "{ \"body\": \"${comment}\"}"
+
   build:
     runs-on: "testing-farm"
     needs:
@@ -67,9 +114,10 @@ jobs:
       - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
         with:
           api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ env.COMPOSE }}"
+          compose: "${{ needs.generate-compose-id.outputs.compose }}"
           arch: "${{ matrix.variant.arch }}"
           plan: "compose/${{ matrix.variant.name }}.*"
           env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          env2: "QUAY_EXPIRES_AFTER=1w"
           secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
           secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
