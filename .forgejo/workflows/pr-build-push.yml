@@ -13,11 +13,10 @@ on:
   pull_request_target:
     types: [opened, synchronize, reopened]
 
-# Prevent multiple workflow runs from racing to ensure that pushes are made
-# sequentialy for the main branch. Also cancel in progress workflow runs for
-# pull requests only.
+# Group workflows by head_ref to support pull_request_target and cancel in
+# progress workflow runs.
 concurrency:
-  group: ${{ forgejo.workflow }}-${{ forgejo.ref }}
+  group: ${{ forgejo.workflow }}-${{ forgejo.head_ref }}
   cancel-in-progress: true
 
 # Jobs are currently using a fork of the testing-farm action.
