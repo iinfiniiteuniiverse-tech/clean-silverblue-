@@ -63,13 +63,12 @@ jobs:
     needs:
       - "generate"
     runs-on: "docker"
-    if: "${{ always() }}"
     steps:
       - name: "Post comment with instructions to fetch container images"
         env:
-          COMPOSE_ID: "${{ needs.generate-compose-id.outputs.compose_id }}"
+          COMPOSE_ID: "${{ needs.generate.outputs.compose_id }}"
           PR_ID: "${{ forgejo.event.number }}"
-          RELEASEVER: "${{ needs.generate-compose-id.outputs.releasever }}"
+          RELEASEVER: "${{ needs.generate.outputs.releasever }}"
         run: |
           set -euo pipefail
 
@@ -125,10 +124,10 @@ jobs:
       - uses: "https://forge.fedoraproject.org/atomic-desktops/ci-testing-farm@main"
         with:
           api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
-          compose: "${{ needs.generate-compose-id.outputs.compose }}"
+          compose: "${{ needs.generate.outputs.compose }}"
           arch: "${{ matrix.variant.arch }}"
           plan: "compose/${{ matrix.variant.name }}.*"
-          env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          env1: "COMPOSE_ID=${{ needs.generate.outputs.compose_id }}"
           env2: "QUAY_EXPIRES_AFTER=1w"
           secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
           secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
