@@ -66,7 +66,7 @@ jobs:
           set -euo pipefail
           sha="$(echo ${GIT_SHA} | cut -c 1-8)"
           comment='Bootable container images built from this PR will be available from the'
-          comment+'[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel).\n\n'
+          comment+='[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel).\n\n'
           comment+='Use the following commands to test them:\n\n'
           comment+='```\n'
           for variant in 'silverblue' 'kinoite' 'kinoite-mobile' 'sway-atomic' 'budgie-atomic' 'cosmic-atomic'; do
