@@ -103,7 +103,7 @@ exclude_list:
     - fedora-flathub-remote
     - fedora-workstation-backgrounds
     - fedora-workstation-repositories
-    # See: https://gitlab.com/fedora/ostree/sig/-/issues/81
+    # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/81
     - plocate
     # Included explicitly in the fedora.yaml manifest
     - toolbox

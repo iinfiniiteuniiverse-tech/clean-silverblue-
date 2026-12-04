@@ -24,7 +24,7 @@ container-cmd:
 include:
   # Packages common to all variants
   - packages/common.yaml
-  # See: https://gitlab.com/fedora/ostree/sig/-/issues/1
+  # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/1
   - bootupd.yaml
   # Dracut configuration for the initramfs
   - initramfs.yaml
@@ -90,9 +90,9 @@ packages:
   # https://github.com/coreos/fedora-coreos-tracker/issues/400
   - fedora-repos-archive
   # Always include at least full English language support by default
-  # https://gitlab.com/fedora/ostree/sig/-/issues/14
+  # https://forge.fedoraproject.org/atomic-desktops/tracker/issues/14
   - langpacks-en
-  # Selected packages from the anaconda-tools group. See: https://gitlab.com/fedora/ostree/sig/-/issues/5
+  # Selected packages from the anaconda-tools group. See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/5
   - dosfstools
   - lvm2
   - nvme-cli
@@ -100,7 +100,7 @@ packages:
   # HFS filesystem tools for Apple hardware
   # See https://github.com/projectatomic/rpm-ostree/issues/1380
   - hfsplus-tools
-  # More printer drivers. See: https://gitlab.com/fedora/ostree/sig/-/issues/63
+  # More printer drivers. See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/63
   - c2esp
   - dymo-cups-drivers
   - printer-driver-brlaser
@@ -108,7 +108,7 @@ packages:
   - splix
   # See: https://github.com/fedora-silverblue/issue-tracker/issues/390
   - wireguard-tools
-  # See: https://gitlab.com/fedora/ostree/sig/-/issues/101
+  # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/101
   - gnupg2-scdaemon
   # Make sure we include the full curl build and not libcurl-minimal
   - libcurl
@@ -165,7 +165,7 @@ exclude-packages:
   - sdubby
   # Exclude Tk. We can not exclude Tcl as it is neeeded for usb_modeswitch
   - tk
-  # Exclude QEMU. See: https://gitlab.com/fedora/ostree/sig/-/issues/58
+  # Exclude QEMU. See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/58
   - qemu-kvm
   - qemu-kvm-core
   - qemu-device-display-virtio-gpu
@@ -183,7 +183,7 @@ exclude-packages:
   # See: https://fedoraproject.org/wiki/Changes/AtomicDesktopDropPklaCompat
   - polkit-pkla-compat
   # See: https://fedoraproject.org/wiki/Changes/AtomicDesktopDropFuse2
-  # See: https://gitlab.com/fedora/ostree/sig/-/issues/50
+  # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/50
   - fuse
   - fuse-libs
   # Exclude uncommon NetworkManager plugins
@@ -235,11 +235,11 @@ postprocess:
     ln -snf /usr/libexec/samba/cups_backend_smb /usr/lib/cups/backend/smb
 
     # Workaround broken appstream cache update
-    # See: https://gitlab.com/fedora/ostree/sig/-/work_items/103
+    # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
     cat > /usr/lib/systemd/system/fedora-atomic-desktop-appstream-cache-refresh.service << 'EOF'
     [Unit]
     Description=Workaround for Atomic Desktops to refresh the appstream cache
-    Documentation=https://gitlab.com/fedora/ostree/sig/-/work_items/103
+    Documentation=https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
     ConditionPathIsReadWrite=/var
     ConditionPathIsMountPoint=/sysroot
     After=local-fs.target
@@ -257,18 +257,18 @@ postprocess:
 
     cat >> /usr/lib/systemd/system-preset/81-atomic-desktop.preset << 'EOF'
 
-    # See: https://gitlab.com/fedora/ostree/sig/-/work_items/103
+    # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/103
     enable fedora-atomic-desktop-appstream-cache-refresh.service
     EOF
 
     systemctl preset fedora-atomic-desktop-appstream-cache-refresh.service
 
     # Workaround broken mandb cache update
-    # See: https://gitlab.com/fedora/ostree/sig/-/work_items/62
+    # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
     cat > /usr/lib/systemd/system/fedora-atomic-desktop-mandb-update.service << 'EOF'
     [Unit]
     Description=Workaround for Atomic Desktops to update mandb cache
-    Documentation=https://gitlab.com/fedora/ostree/sig/-/work_items/62
+    Documentation=https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
     ConditionPathIsReadWrite=/var
     ConditionPathIsMountPoint=/sysroot
     After=local-fs.target
@@ -287,7 +287,7 @@ postprocess:
 
     cat >> /usr/lib/systemd/system-preset/81-atomic-desktop.preset << 'EOF'
 
-    # See: https://gitlab.com/fedora/ostree/sig/-/work_items/62
+    # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62
     enable fedora-atomic-desktop-mandb-update.service
     EOF
 

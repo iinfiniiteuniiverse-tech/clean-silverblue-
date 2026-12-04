@@ -46,7 +46,7 @@ postprocess:
     skip=software
     EOF
   # Selected ownership fixes for files in /etc & /var owned by a dynamic UID/GID
-  # See: https://gitlab.com/fedora/ostree/sig/-/issues/90
+  # See: https://forge.fedoraproject.org/atomic-desktops/tracker/issues/90
   - |
     #!/bin/bash
     set -xeuo pipefail
