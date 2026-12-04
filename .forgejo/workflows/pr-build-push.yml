@@ -119,5 +119,6 @@ jobs:
           arch: "${{ matrix.variant.arch }}"
           plan: "compose/${{ matrix.variant.name }}.*"
           env1: "COMPOSE_ID=${{ needs.generate-compose-id.outputs.compose_id }}"
+          env2: "QUAY_EXPIRES_AFTER=1w"
           secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
           secret2: "CI_REGISTRY_PASSWORD=${{ secrets.CI_REGISTRY_PASSWORD }}"
