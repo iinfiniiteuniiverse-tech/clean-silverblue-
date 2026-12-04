@@ -326,14 +326,10 @@ upload-container variant="silverblue": compose-id setup-cosign
         # Decode private key
         printenv "COSIGN_PRIVATE_KEY" > private.key.b64
         base64 --decode private.key.b64 > private.key
+
         # Cleanup base64 encoded private key
         rm private.key.b64
-    elif [[ -n ${COSIGN_KEY_1+x} ]]; then
-        # Write private key
-        printenv "COSIGN_KEY_1" > private.key
-        printenv "COSIGN_KEY_2" >> private.key
-    fi
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
+
         # Sign images recursively
         retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant})"
 
@@ -469,14 +465,10 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
         # Decode private key
         printenv "COSIGN_PRIVATE_KEY" > private.key.b64
         base64 --decode private.key.b64 > private.key
+
         # Cleanup base64 encoded private key
         rm private.key.b64
-    elif [[ -n ${COSIGN_KEY_1+x} ]]; then
-        # Write private key
-        printenv "COSIGN_KEY_1" > private.key
-        printenv "COSIGN_KEY_2" >> private.key
-    fi
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
+
         # Sign fully versionned manifest
         retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant}.${compose_id})"
 
@@ -497,7 +489,7 @@ setup-cosign:
         exit 0
     fi
 
-    if [[ -z ${COSIGN_PRIVATE_KEY+x} ]] && [[ -z ${COSIGN_KEY_1+x} ]]; then
+    if [[ -z ${COSIGN_PRIVATE_KEY+x} ]]; then
         echo "Skipping cosign setup: No cosign private key found. Signing will be skipped"
         exit 0
     fi
