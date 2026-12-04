@@ -125,15 +125,12 @@ compose-id:
     #!/bin/bash
     set -euo pipefail
 
-    compose_id=""
-    if [[ -n ${COMPOSE_ID+x} ]]; then
-        compose_id="${COMPOSE_ID}"
-    else
+    if [[ -z ${COMPOSE_ID:+x} ]]; then
         echo "No 'COMPOSE_ID' env var set. Generating one."
-        compose_id="$(date '+%Y%m%d.0')"
+        COMPOSE_ID="$(date '+%Y%m%d.0')"
     fi
-    echo "${compose_id}" > COMPOSE_ID
-    echo "Using COMPOSE_ID: ${compose_id}"
+    echo "${COMPOSE_ID}" > COMPOSE_ID
+    echo "Using COMPOSE_ID: ${COMPOSE_ID}"
 
 # Perform dependency resolution for a given variant (defaults to Silverblue)
 compose-dry-run variant="silverblue":
@@ -275,11 +272,11 @@ upload-container variant="silverblue": compose-id setup-cosign
         exit 1
     fi
 
-    if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
+    if [[ -z ${REGISTRY:+x} ]] || [[ -z ${RELEASE_REPO:+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
     fi
-    if [[ -z ${CI_REGISTRY_USER+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD+x} ]]; then
+    if [[ -z ${CI_REGISTRY_USER:+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD:+x} ]]; then
         echo "Skipping: No CI_REGISTRY_USER or CI_REGISTRY_PASSWORD set"
         exit 1
     fi
@@ -322,7 +319,7 @@ upload-container variant="silverblue": compose-id setup-cosign
         "oci-archive:${variant}.ociarchive" \
         "docker://${image}:${version}.${compose_id}${suffix}"
 
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]]; then
+    if [[ -n ${COSIGN_PRIVATE_KEY:+x} ]]; then
         # Decode private key
         printenv "COSIGN_PRIVATE_KEY" > private.key.b64
         base64 --decode private.key.b64 > private.key
@@ -353,12 +350,12 @@ upload-container-local variant="silverblue": compose-id
         exit 1
     fi
 
-    if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
+    if [[ -z ${REGISTRY:+x} ]] || [[ -z ${RELEASE_REPO:+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
     fi
 
-    if [[ -n ${CI_REGISTRY_USER+x} ]] || [[ -n ${CI_REGISTRY_PASSWORD+x} ]]; then
+    if [[ -n ${CI_REGISTRY_USER:+x} ]] || [[ -n ${CI_REGISTRY_PASSWORD+x} ]]; then
         # Login to the registry
         retry 5 60 skopeo login \
             --username "${CI_REGISTRY_USER}" \
@@ -412,11 +409,11 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
         exit 1
     fi
 
-    if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
+    if [[ -z ${REGISTRY:+x} ]] || [[ -z ${RELEASE_REPO:+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
     fi
-    if [[ -z ${CI_REGISTRY_USER+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD+x} ]]; then
+    if [[ -z ${CI_REGISTRY_USER:+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD:+x} ]]; then
         echo "Skipping: No CI_REGISTRY_USER or CI_REGISTRY_PASSWORD set"
         exit 1
     fi
@@ -461,7 +458,7 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
         "${image}:${version}.${compose_id}" \
         "docker://${image}:${version}"
 
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]]; then
+    if [[ -n ${COSIGN_PRIVATE_KEY:+x} ]]; then
         # Decode private key
         printenv "COSIGN_PRIVATE_KEY" > private.key.b64
         base64 --decode private.key.b64 > private.key
@@ -489,7 +486,7 @@ setup-cosign:
         exit 0
     fi
 
-    if [[ -z ${COSIGN_PRIVATE_KEY+x} ]]; then
+    if [[ -z ${COSIGN_PRIVATE_KEY:+x} ]]; then
         echo "Skipping cosign setup: No cosign private key found. Signing will be skipped"
         exit 0
     fi
