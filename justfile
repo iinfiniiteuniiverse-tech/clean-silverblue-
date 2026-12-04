@@ -80,8 +80,7 @@ branch:
     sed -i --follow-symlinks "s/# - fedora/- fedora/" *.yaml
     sed -i --follow-symlinks "s/# - updates/- updates/" *.yaml
     sed -i "s/releasever_ref: \"rawhide\"/releasever_ref: \"${version}\"/" common.yaml
-    sed -i "s/Fedora-Rawhide/Fedora-${version}/" .forgejo/workflows/pr-build-push.yml
-    git add *.yaml .forgejo/workflows/pr-build-push.yml
+    git add *.yaml
     git commit -m "Update configs for branch f${version}"
 
 # Sync the manifests with the content from the Fedora comps repo
@@ -126,15 +125,12 @@ compose-id:
     #!/bin/bash
     set -euo pipefail
 
-    compose_id=""
-    if [[ -n ${COMPOSE_ID+x} ]]; then
-        compose_id="${COMPOSE_ID}"
-    else
+    if [[ -z ${COMPOSE_ID:+x} ]]; then
         echo "No 'COMPOSE_ID' env var set. Generating one."
-        compose_id="$(date '+%Y%m%d.0')"
+        COMPOSE_ID="$(date '+%Y%m%d.0')"
     fi
-    echo "${compose_id}" > COMPOSE_ID
-    echo "Using COMPOSE_ID: ${compose_id}"
+    echo "${COMPOSE_ID}" > COMPOSE_ID
+    echo "Using COMPOSE_ID: ${COMPOSE_ID}"
 
 # Perform dependency resolution for a given variant (defaults to Silverblue)
 compose-dry-run variant="silverblue":
@@ -223,17 +219,17 @@ compose-image variant="silverblue": compose-id
     version={{release_ver}}
     echo "Composing ${variant_pretty} ${version}.${compose_id} ..."
 
-    # How long to keep the images available in the registry on quay.io
-    week_count="4"
-    # Only keep the build for a week if we are building a Pull Request
-    if [[ -n ${FORGEJO_PR+x} ]]; then
-        week_count="1"
+    if [[ -z ${QUAY_EXPIRES_AFTER:+x} ]]; then
+        # If not explicitly set, set the expiration time for images pushed to
+        # quay.io to 4 weeks by default. Set this variable to set a shorter
+        # value for builds from pull requests for example.
+        QUAY_EXPIRES_AFTER="4w"
     fi
 
     ARGS=(
         "--cachedir=cache"
         "--initialize"
-        "--label=quay.expires-after=${week_count}w"
+        "--label=quay.expires-after=${QUAY_EXPIRES_AFTER}"
         "--max-layers=256"
         "--force-nocache"
     )
@@ -276,11 +272,11 @@ upload-container variant="silverblue": compose-id setup-cosign
         exit 1
     fi
 
-    if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
+    if [[ -z ${REGISTRY:+x} ]] || [[ -z ${RELEASE_REPO:+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
     fi
-    if [[ -z ${CI_REGISTRY_USER+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD+x} ]]; then
+    if [[ -z ${CI_REGISTRY_USER:+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD:+x} ]]; then
         echo "Skipping: No CI_REGISTRY_USER or CI_REGISTRY_PASSWORD set"
         exit 1
     fi
@@ -305,11 +301,6 @@ upload-container variant="silverblue": compose-id setup-cosign
     # Append architecture as suffix
     suffix="-$(arch)"
 
-    # Append commit hash if we are building a Pull Request
-    if [[ -n ${FORGEJO_PR+x} ]]; then
-        suffix+="-$(git rev-parse --short HEAD)"
-    fi
-
     # Support for the zstd:chunked format is not ready yet
     SKOPEO_ARGS=(
         "--retry-times" "3"
@@ -328,18 +319,14 @@ upload-container variant="silverblue": compose-id setup-cosign
         "oci-archive:${variant}.ociarchive" \
         "docker://${image}:${version}.${compose_id}${suffix}"
 
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]]; then
+    if [[ -n ${COSIGN_PRIVATE_KEY:+x} ]]; then
         # Decode private key
         printenv "COSIGN_PRIVATE_KEY" > private.key.b64
         base64 --decode private.key.b64 > private.key
+
         # Cleanup base64 encoded private key
         rm private.key.b64
-    elif [[ -n ${COSIGN_KEY_1+x} ]]; then
-        # Write private key
-        printenv "COSIGN_KEY_1" > private.key
-        printenv "COSIGN_KEY_2" >> private.key
-    fi
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
+
         # Sign images recursively
         retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant})"
 
@@ -363,12 +350,12 @@ upload-container-local variant="silverblue": compose-id
         exit 1
     fi
 
-    if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
+    if [[ -z ${REGISTRY:+x} ]] || [[ -z ${RELEASE_REPO:+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
     fi
 
-    if [[ -n ${CI_REGISTRY_USER+x} ]] || [[ -n ${CI_REGISTRY_PASSWORD+x} ]]; then
+    if [[ -n ${CI_REGISTRY_USER:+x} ]] || [[ -n ${CI_REGISTRY_PASSWORD+x} ]]; then
         # Login to the registry
         retry 5 60 skopeo login \
             --username "${CI_REGISTRY_USER}" \
@@ -382,11 +369,6 @@ upload-container-local variant="silverblue": compose-id
 
     # Append architecture as suffix
     suffix="-$(arch)"
-
-    # Append commit hash if we are building a Pull Request
-    if [[ -n ${FORGEJO_PR+x} ]]; then
-        suffix+="-$(git rev-parse --short HEAD)"
-    fi
 
     # Support for the zstd:chunked format is not ready yet
     SKOPEO_ARGS=(
@@ -427,11 +409,11 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
         exit 1
     fi
 
-    if [[ -z ${REGISTRY+x} ]] || [[ -z ${RELEASE_REPO+x} ]]; then
+    if [[ -z ${REGISTRY:+x} ]] || [[ -z ${RELEASE_REPO:+x} ]]; then
         echo "Skipping: No REGISTRY or RELEASE_REPO set"
         exit 1
     fi
-    if [[ -z ${CI_REGISTRY_USER+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD+x} ]]; then
+    if [[ -z ${CI_REGISTRY_USER:+x} ]] || [[ -z ${CI_REGISTRY_PASSWORD:+x} ]]; then
         echo "Skipping: No CI_REGISTRY_USER or CI_REGISTRY_PASSWORD set"
         exit 1
     fi
@@ -476,18 +458,14 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
         "${image}:${version}.${compose_id}" \
         "docker://${image}:${version}"
 
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]]; then
+    if [[ -n ${COSIGN_PRIVATE_KEY:+x} ]]; then
         # Decode private key
         printenv "COSIGN_PRIVATE_KEY" > private.key.b64
         base64 --decode private.key.b64 > private.key
+
         # Cleanup base64 encoded private key
         rm private.key.b64
-    elif [[ -n ${COSIGN_KEY_1+x} ]]; then
-        # Write private key
-        printenv "COSIGN_KEY_1" > private.key
-        printenv "COSIGN_KEY_2" >> private.key
-    fi
-    if [[ -n ${COSIGN_PRIVATE_KEY+x} ]] || [[ -n ${COSIGN_KEY_1+x} ]]; then
+
         # Sign fully versionned manifest
         retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant}.${compose_id})"
 
@@ -508,7 +486,7 @@ setup-cosign:
         exit 0
     fi
 
-    if [[ -z ${COSIGN_PRIVATE_KEY+x} ]] && [[ -z ${COSIGN_KEY_1+x} ]]; then
+    if [[ -z ${COSIGN_PRIVATE_KEY:+x} ]]; then
         echo "Skipping cosign setup: No cosign private key found. Signing will be skipped"
         exit 0
     fi
