@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: Fedora Atomic Desktops maintainers
 # SPDX-License-Identifier: MIT
 
-name: "Build & push bootable container images"
+# Keep the name short to make it more readable in the web interface.
+name: "Compose"
 env:
   COMPOSE: "Fedora-Rawhide"
 
