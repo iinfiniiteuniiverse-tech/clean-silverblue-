@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euxo pipefail
           if [[ -z ${COMPOSE:+x} ]]; then
-            if [[ "${BASE_REF}" == "main"]]; then
+            if [[ "${BASE_REF}" == "main" ]]; then
               COMPOSE="Fedora-Rawhide"
             else
               COMPOSE="Fedora-${BASE_REF#f}"
@@ -76,7 +76,7 @@ jobs:
           comment+='Replace `x86_64` with `aarch64` as needed.\n\n'
           comment+='The container images expire in a week. Push an update to this PR to trigger a new build.'
           curl \
-              "${FORGEJO_API_URL}/repos/${FORGEJO_REPOSITORY}/issues/${ID}/comments" \
+              "${FORGEJO_API_URL}/repos/${FORGEJO_REPOSITORY}/issues/${PR_ID}/comments" \
               --request POST \
               --header "accept: application/json" \
               --header "Content-Type: application/json" \
