@@ -241,7 +241,7 @@ compose-image variant="silverblue": compose-id
         "--cachedir=cache"
         "--initialize"
         "--label=quay.expires-after=${QUAY_EXPIRES_AFTER}"
-        "--max-layers=96"
+        "--max-layers=256"
         "--force-nocache"
     )
     # To debug with gdb, use: gdb --args ...
