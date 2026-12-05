@@ -74,12 +74,14 @@ jobs:
 
           comment='Bootable container images built from this PR will be available from the '
           comment+='[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel). '
-          comment+='Use the following commands to test them:\n\n'
+          comment+='<details>'
+          comment+='<summary>Commands to switch to the images.</summary>\n\n'
           for variant in 'silverblue' 'kinoite' 'kinoite-mobile' 'sway-atomic' 'budgie-atomic' 'cosmic-atomic'; do
             comment+='```\n'
             comment+="sudo bootc switch quay.io/fedora-atomic-desktops-devel/${variant}:${RELEASEVER}.${COMPOSE_ID}-x86_64\n"
             comment+='```\n'
           done
+          comment+='</details>'
           comment+='Replace `x86_64` with `aarch64` as needed. '
           comment+='The container images expire in a week. '
           comment+='Push an update to this PR to trigger a new build.'
