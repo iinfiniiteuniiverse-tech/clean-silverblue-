@@ -200,6 +200,9 @@ exclude-packages:
   - libcurl-minimal
 
 add-files:
+  # System preset configuration common to all Atomic Desktops
+  - - files/usr/lib/systemd/system-preset/80-atomic-desktop.preset
+    - /usr/lib/systemd/system-preset/80-atomic-desktop.preset
   # Work around https://bugzilla.redhat.com/show_bug.cgi?id=1265295
   # From https://github.com/coreos/fedora-coreos-config/blob/testing-devel/overlay.d/05core/usr/lib/systemd/journald.conf.d/10-coreos-persistent.conf
   - - files/usr/lib/systemd/journald.conf.d/10-persistent.conf
@@ -219,6 +222,7 @@ postprocess:
     set -xeuo pipefail
 
     # Set mode for files added with add-files
+    chmod 0644 /usr/lib/systemd/system-preset/80-atomic-desktop.preset
     chmod 0644 /usr/lib/systemd/journald.conf.d/10-persistent.conf
     chmod 0644 /usr/lib/systemd/system/fedora-atomic-desktop-appstream-cache-refresh.service
     chmod 0644 /usr/lib/systemd/system/fedora-atomic-desktop-mandb-update.service
