@@ -203,6 +203,9 @@ add-files:
   # System preset configuration common to all Atomic Desktops
   - - files/usr/lib/systemd/system-preset/80-atomic-desktop.preset
     - /usr/lib/systemd/system-preset/80-atomic-desktop.preset
+  # Polkit rules for unprivileged access to some rpm-ostree commands
+  - - files/usr/share/polkit-1/rules.d/org.projectatomic.rpmostree1.rules
+    - /usr/share/polkit-1/rules.d/org.projectatomic.rpmostree1.rules
   # Work around https://bugzilla.redhat.com/show_bug.cgi?id=1265295
   # From https://github.com/coreos/fedora-coreos-config/blob/testing-devel/overlay.d/05core/usr/lib/systemd/journald.conf.d/10-coreos-persistent.conf
   - - files/usr/lib/systemd/journald.conf.d/10-persistent.conf
