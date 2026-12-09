@@ -11,6 +11,11 @@ include:
 packages:
   # Portals for Flatpak
   - xdg-desktop-portal-gtk
+  # C/C++ dependencies usually expected to be installed
+  - libstdc++
+  - libgcc
+  - libgomp
+  - libatomic
 
 # Make sure the following are not pulled in when Recommended by other packages
 exclude-packages:
