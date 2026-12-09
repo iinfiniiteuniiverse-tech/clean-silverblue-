@@ -74,6 +74,8 @@ jobs:
 
           comment='Bootable container images built from this PR will be available from the '
           comment+='[fedora-atomic-desktops-devel organisation on quay.io](https://quay.io/organization/fedora-atomic-desktops-devel). '
+          comment+='The container images expire in a week. '
+          comment+='Push an update to this PR to trigger a new build.\n'
           comment+='<details>'
           comment+='<summary>Commands to switch to the images.</summary>\n\n'
           for variant in 'silverblue' 'kinoite' 'kinoite-mobile' 'sway-atomic' 'budgie-atomic' 'cosmic-atomic'; do
@@ -81,10 +83,8 @@ jobs:
             comment+="sudo bootc switch quay.io/fedora-atomic-desktops-devel/${variant}:${RELEASEVER}.${COMPOSE_ID}-x86_64\n"
             comment+='```\n'
           done
+          comment+='Replace `x86_64` with `aarch64` as needed.\n'
           comment+='</details>'
-          comment+='Replace `x86_64` with `aarch64` as needed. '
-          comment+='The container images expire in a week. '
-          comment+='Push an update to this PR to trigger a new build.'
 
           curl \
               "${FORGEJO_API_URL}/repos/${FORGEJO_REPOSITORY}/issues/${PR_ID}/comments" \
