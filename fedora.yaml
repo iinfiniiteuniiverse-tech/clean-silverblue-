@@ -62,6 +62,11 @@ conditional-include:
       packages:
         - fedora-release
         - fedora-release-ostree-desktop
+  - if: variant == "xfce-atomic"
+    include:
+      packages:
+        - fedora-release-xfce
+        - fedora-release-ostree-desktop
   # Include ostree remote configuration only on classic ostree variants
   - if: bootable_container == false
     include:
