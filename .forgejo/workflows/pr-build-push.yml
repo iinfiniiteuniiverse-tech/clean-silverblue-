@@ -128,7 +128,7 @@ jobs:
           api_key: "${{ secrets.TESTING_FARM_API_TOKEN }}"
           compose: "${{ needs.generate.outputs.compose }}"
           arch: "${{ matrix.variant.arch }}"
-          plan: "compose/${{ matrix.variant.name }}.*"
+          plan: "compose/${{ matrix.variant.name }}"
           env1: "COMPOSE_ID=${{ needs.generate.outputs.compose_id }}"
           env2: "QUAY_EXPIRES_AFTER=1w"
           secret1: "CI_REGISTRY_USER=${{ secrets.CI_REGISTRY_USER }}"
