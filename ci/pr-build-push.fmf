@@ -7,7 +7,7 @@ duration: 60m
 
 require:
   - file
-  - git
+  - git-core
   - jq
   - just
   - ostree
