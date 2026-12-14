@@ -5,7 +5,7 @@ variables:
   variant: "sway-atomic"
 
 # Overriden to keep the legacy name used in Fedora
-ref: fedora/${releasever_ref}/${basearch}/sericea
+ref: fedora/${releasever}/${basearch}/sericea
 
 include:
   - common.yaml

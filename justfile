@@ -5,6 +5,9 @@
 # This is only used for local development. The builds made on the Fedora
 # infrastructure are run via Pungi in a Koji runroot.
 
+# Release version as a number, even for Rawhide, used only for comps-sync
+release_version_number := "46"
+
 # Just doesn't have a native dict type, but quoted bash dictionary works fine
 pretty_names := '(
     [silverblue]="Silverblue"
@@ -17,14 +20,9 @@ pretty_names := '(
     [base-atomic]="Base Atomic"
 )'
 
-# Define a 'release_ver' shortcut for use in recipes
-release_ver := '''
-"$(rpm-ostree compose tree --print-only "silverblue.yaml" | jq -r '."mutate-os-release"')"
-'''
-
-# Define a 'is_rawhide' shortcut for use in recipes
-is_rawhide := '''
-"$(rpm-ostree compose tree --print-only "silverblue.yaml" | jq -r '.repos[]')" == "fedora-rawhide"
+# Define a 'releasever' shortcut for use in recipes
+releasever := '''
+"$(rpm-ostree compose tree --print-only "silverblue.yaml" | jq -r '.releasever')"
 '''
 
 # Define a retry function for use in recipes
@@ -67,21 +65,20 @@ branch:
 
     git checkout main
 
-    version={{release_ver}}
+    releasever={{releasever}}
     # Recipe will exit if branching the repo fails, such as if branch already exists
-    git branch f${version}
-    sed -i "s/${version}/$(( version + 1 ))/g" comps-sync.py README.md
-    sed -i "s/releasever: ${version}/releasever: $(( version + 1 ))/" common.yaml
-    git add comps-sync.py common.yaml README.md
-    git commit -m "Update main branch to $(( version + 1 ))"
+    git branch f${releasever}
+    sed -i "s/${releasever}/$(( releasever + 1 ))/g" comps-sync.py README.md justfile
+    git add comps-sync.py README.md justfile
+    git commit -m "Update main branch to $(( releasever + 1 ))"
 
-    git checkout f${version}
+    git checkout f${releasever}
     sed -i --follow-symlinks "/- fedora-rawhide/d" *.yaml
     sed -i --follow-symlinks "s/# - fedora/- fedora/" *.yaml
     sed -i --follow-symlinks "s/# - updates/- updates/" *.yaml
-    sed -i "s/releasever_ref: \"rawhide\"/releasever_ref: \"${version}\"/" common.yaml
+    sed -i "s/releasever: \"rawhide\"/releasever: \"${releasever}\"/" common.yaml
     git add *.yaml
-    git commit -m "Update configs for branch f${version}"
+    git commit -m "Update configs for branch f${releasever}"
 
 # Sync the manifests with the content from the Fedora comps repo
 # Use a shallow clone, pull latest changes and save the result by default
@@ -109,8 +106,9 @@ comps checkonly="false" nopull="false":
     if [[ "{{checkonly}}" == "false" ]]; then
         save="--save"
     fi
-    version={{release_ver}}
-    ./comps-sync.py ${save} fedora-comps/comps-f${version}.xml.in
+    # Use the number only release version to find the right comps file
+    releasever={{release_version_number}}
+    ./comps-sync.py ${save} fedora-comps/comps-f${releasever}.xml.in
 
 # Output the processed manifest for a given variant (defaults to Silverblue)
 manifest variant="silverblue":
@@ -174,8 +172,8 @@ compose-legacy variant="silverblue": compose-id
     ostree --repo=repo config set 'core.fsync' 'false'
 
     compose_id="$(< COMPOSE_ID)"
-    version={{release_ver}}
-    echo "Composing ${variant_pretty} ${version}.${compose_id} ..."
+    releasever={{releasever}}
+    echo "Composing ${variant_pretty} ${releasever}.${compose_id} ..."
 
     ARGS=(
         "--repo=repo"
@@ -189,7 +187,7 @@ compose-legacy variant="silverblue": compose-id
     fi
 
     ${CMD} compose tree "${ARGS[@]}" \
-        --add-metadata-string="version=${variant_pretty} ${version}.${compose_id}" \
+        --add-metadata-string="version=${variant_pretty} ${releasever}.${compose_id}" \
         "${variant}-ostree.yaml"
 
     if [[ ${EUID} -ne 0 ]]; then
@@ -216,8 +214,8 @@ compose-image variant="silverblue": compose-id
     mkdir -p cache
 
     compose_id="$(< COMPOSE_ID)"
-    version={{release_ver}}
-    echo "Composing ${variant_pretty} ${version}.${compose_id} ..."
+    releasever={{releasever}}
+    echo "Composing ${variant_pretty} ${releasever}.${compose_id} ..."
 
     if [[ -z ${QUAY_EXPIRES_AFTER:+x} ]]; then
         # If not explicitly set, set the expiration time for images pushed to
@@ -295,7 +293,7 @@ upload-container variant="silverblue": compose-id setup-cosign
         "${REGISTRY}"
 
     compose_id="$(< COMPOSE_ID)"
-
+    releasever={{releasever}}
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
     # Append architecture as suffix
@@ -308,16 +306,10 @@ upload-container variant="silverblue": compose-id setup-cosign
         "--digestfile" "digest.${variant}"
     )
 
-    if [[ {{is_rawhide}} ]]; then
-        version="rawhide"
-    else
-        version={{release_ver}}
-    fi
-
-    # Push fully versioned tag (major version, build date/id, arch)
+    # Push fully versioned tag (release version, build date/id, arch)
     retry 5 60 skopeo copy "${SKOPEO_ARGS[@]}" \
         "oci-archive:${variant}.ociarchive" \
-        "docker://${image}:${version}.${compose_id}${suffix}"
+        "docker://${image}:${releasever}.${compose_id}${suffix}"
 
     if [[ -n ${COSIGN_PRIVATE_KEY:+x} ]]; then
         # Decode private key
@@ -364,7 +356,7 @@ upload-container-local variant="silverblue": compose-id
     fi
 
     compose_id="$(< COMPOSE_ID)"
-
+    releasever={{releasever}}
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
     # Append architecture as suffix
@@ -377,16 +369,10 @@ upload-container-local variant="silverblue": compose-id
         "--dest-compress-format" "zstd"
     )
 
-    if [[ {{is_rawhide}} ]]; then
-        version="rawhide"
-    else
-        version={{release_ver}}
-    fi
-
-    # Push fully versioned tag (major version, build date/id, arch)
+    # Push fully versioned tag (release version, build date/id, arch)
     retry 5 60 skopeo copy "${SKOPEO_ARGS[@]}" \
         "oci-archive:${variant}.ociarchive" \
-        "docker://${image}:${version}.${compose_id}${suffix}"
+        "docker://${image}:${releasever}.${compose_id}${suffix}"
 
 # Compose a variant and upload it. Used in CI
 compose-upload variant="silverblue": \
@@ -432,31 +418,25 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
         "${REGISTRY}"
 
     compose_id="$(< COMPOSE_ID)"
-
+    releasever={{releasever}}
     image="${REGISTRY}/${RELEASE_REPO}/${variant}"
 
-    if [[ {{is_rawhide}} ]]; then
-        version="rawhide"
-    else
-        version={{release_ver}}
-    fi
-
     # Create manifest with full version tags
-    buildah manifest create "${image}:${version}.${compose_id}" \
-            "${image}:${version}.${compose_id}-x86_64" \
-            "${image}:${version}.${compose_id}-aarch64"
+    buildah manifest create "${image}:${releasever}.${compose_id}" \
+            "${image}:${releasever}.${compose_id}-x86_64" \
+            "${image}:${releasever}.${compose_id}-aarch64"
 
-    # Push fully versioned dual arch manifest tag (major version, build date/id)
+    # Push fully versioned dual arch manifest tag (release version, build date/id)
     retry 5 60 buildah manifest push \
         --digestfile "digest.${variant}.${compose_id}" \
-        "${image}:${version}.${compose_id}" \
-        "docker://${image}:${version}.${compose_id}"
+        "${image}:${releasever}.${compose_id}" \
+        "docker://${image}:${releasever}.${compose_id}"
 
-    # Update "un-versioned" tag (only major version)
+    # Update "un-versioned" tag (only release version)
     retry 5 60 buildah manifest push \
-        --digestfile "digest.${variant}.${version}" \
-        "${image}:${version}.${compose_id}" \
-        "docker://${image}:${version}"
+        --digestfile "digest.${variant}.${releasever}" \
+        "${image}:${releasever}.${compose_id}" \
+        "docker://${image}:${releasever}"
 
     if [[ -n ${COSIGN_PRIVATE_KEY:+x} ]]; then
         # Decode private key
@@ -470,7 +450,7 @@ multi-arch-manifest variant="silverblue": compose-id setup-cosign
         retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant}.${compose_id})"
 
         # Sign release only manifest
-        retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant}.${version})"
+        retry 5 60 cosign sign -y --key private.key "${image}@$(cat digest.${variant}.${releasever})"
 
         # Cleanup private key
         rm private.key

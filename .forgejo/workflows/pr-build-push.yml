@@ -45,7 +45,7 @@ jobs:
           echo "COMPOSE=${COMPOSE}" >> $FORGEJO_OUTPUT
 
           if [[ "${BASE_REF}" == "main" ]]; then
-            RELEASEVER="rawhide"
+            RELEASEVER="Rawhide"
           else
             RELEASEVER="${BASE_REF#f}"
           fi

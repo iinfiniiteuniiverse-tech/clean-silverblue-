@@ -1,5 +1,5 @@
 edition: "2024"
-releasever: 46
+releasever: "Rawhide"
 automatic-version-prefix: "${releasever}.<date:%Y%m%d>"
 mutate-os-release: "${releasever}"
 
@@ -11,11 +11,9 @@ variables:
   bootable_container: true
   # Default to including Fedora branding and specific packages
   distro: "fedora"
-  # Used in ref. Equal to releasever, unless it's for Rawhide
-  releasever_ref: "rawhide"
 
 # Default ref, overriden for some variants with legacy names
-ref: ${distro}/${releasever_ref}/${basearch}/${variant}
+ref: ${distro}/${releasever}/${basearch}/${variant}
 
 # Default to `bash` in our container, the same as other containers we ship.
 container-cmd:
